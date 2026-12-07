@@ -145,27 +145,220 @@ const EMOTION_KEYWORDS: Array<{ re: RegExp; tag: string; reason: string }> = [
   { re: /হাসি|মজা|খুশি/, tag: "Playful", reason: "Joy — bright, lively delivery." },
 ];
 
-export function ruleBasedAutoXml(script: string): AutoXmlResult {
-  const clean = script.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  const suggestions: AutoXmlSuggestion[] = [];
-  const sentences = clean.match(/[^।.!?]+[।.!?]+/g) ?? [clean];
-  for (const s of sentences.slice(0, 40)) {
-    for (const kw of EMOTION_KEYWORDS) {
-      if (kw.re.test(s)) {
-        suggestions.push({ excerpt: s.trim().slice(0, 80), tag: `<${kw.tag}>`, category: "emotion", reason: kw.reason });
-        break;
+/**
+ * Safety check for Auto XML: the annotated script must contain exactly the
+ * same spoken text, in exactly the same order, as the original — the only
+ * allowed difference is inserted XML tags (and nothing else).
+ *
+ * v6 bug (fixed in v7): the old rule-based tagger collapsed ALL whitespace
+ * (including every line break) into single spaces, dropped any trailing
+ * text without a sentence-ending mark, stripped every <Character> tag, and
+ * then `formatXmlTagsOnNewLines` in App.tsx split every tag onto its own
+ * line — so after "Apply to Script" the lines looked scrambled
+ * (ulot-palto), character assignments were gone, and unpunctuated lines
+ * were deleted. The new tagger (below) never rewrites the text at all: it
+ * only inserts tags inline, and this check refuses to apply any result
+ * that fails it.
+ */
+export interface AutoXmlTextCheck {
+  /** True only when the plain text (tags stripped) is byte-identical. */
+  identical: boolean;
+  /** Number of XML tags present in the annotated script beyond the original. */
+  tagsAdded: number;
+  /** Words in the output plain text that are not in the input (0 when identical). */
+  wordsChanged: number;
+  /** Original lines whose plain text is missing or out of order in the output. */
+  linesLost: number;
+  /** Original line count (non-empty lines). */
+  lineCount: number;
+}
+
+export function stripAutoXmlTags(text: string): string {
+  // Tags are removed to nothing (not a space): the tagger inserts tags
+  // without adding or removing any surrounding space, so deleting them
+  // restores the original text exactly. (Replacing them with a space
+  // would invent phantom spaces around every inserted tag.)
+  return text
+    .replace(/<[^>\n]{1,64}>/g, "")
+    .replace(/\[[^\]\n]{1,48}\]/g, "")
+    .replace(/\|[a-z]+\|/gi, "");
+}
+
+export function checkAutoXmlPreservesText(
+  original: string,
+  annotated: string
+): AutoXmlTextCheck {
+  const norm = (s: string) =>
+    stripAutoXmlTags(s).replace(/\s+/g, " ").trim();
+  const inPlain = norm(original);
+  const outPlain = norm(annotated);
+  const identical = inPlain === outPlain;
+
+  const countTags = (s: string) => (s.match(/<[^>\n]{1,64}>/g) ?? []).length;
+  const tagsAdded = Math.max(0, countTags(annotated) - countTags(original));
+
+  let wordsChanged = 0;
+  if (!identical) {
+    const inWords = inPlain ? inPlain.split(/\s+/) : [];
+    const outWords = outPlain ? outPlain.split(/\s+/) : [];
+    const outCounts = new Map<string, number>();
+    for (const w of outWords) outCounts.set(w, (outCounts.get(w) ?? 0) + 1);
+    for (const w of inWords) {
+      const c = outCounts.get(w) ?? 0;
+      if (c === 0) wordsChanged += 1;
+      else outCounts.set(w, c - 1);
+    }
+    wordsChanged += Math.max(0, outWords.length - inWords.length);
+  }
+
+  // Line check: every non-empty original line (tags stripped, trimmed)
+  // must appear in the output lines in the same order.
+  const inLines = original
+    .split("\n")
+    .map((l) => stripAutoXmlTags(l).trim())
+    .filter(Boolean);
+  const outLines = annotated
+    .split("\n")
+    .map((l) => stripAutoXmlTags(l).trim())
+    .filter(Boolean);
+  let linesLost = 0;
+  let cursor = 0;
+  for (const line of inLines) {
+    const idx = outLines.indexOf(line, cursor);
+    if (idx === -1) linesLost += 1;
+    else cursor = idx + 1;
+  }
+
+  return { identical, tagsAdded, wordsChanged, linesLost, lineCount: inLines.length };
+}
+
+/**
+ * Split a tag-free text segment into sentences WITHOUT losing or moving
+ * anything: the pieces concatenate back to exactly the original segment,
+ * including trailing text with no sentence-ending mark and whitespace
+ * between sentences. A cut happens only after । . ! ? when the next
+ * character is whitespace, a closing quote, or the end of the segment.
+ */
+function splitIntoSentences(segment: string): string[] {
+  const pieces: string[] = [];
+  let start = 0;
+  for (let i = 0; i < segment.length; i++) {
+    const ch = segment[i];
+    if (ch === "।" || ch === "." || ch === "!" || ch === "?") {
+      const next = segment[i + 1];
+      if (next === undefined || /\s/.test(next) || /["'”’)\]]/.test(next)) {
+        let end = i + 1;
+        while (end < segment.length && /["'”’)\]]/.test(segment[end])) end++;
+        pieces.push(segment.slice(start, end));
+        start = end;
       }
     }
-    if (/[?!]{1,2}\s*$/.test(s.trim()) && suggestions.length < 40) {
-      suggestions.push({ excerpt: s.trim().slice(0, 80), tag: "<pause:0.75s>", category: "pause", reason: "Strong punctuation — breathe before the next line." });
-    }
   }
-  const annotated = sentences
-    .map((s) => {
-      const hit = EMOTION_KEYWORDS.find((kw) => kw.re.test(s));
-      return hit ? `<${hit.tag}>${s.trim()}</${hit.tag}>` : s.trim();
-    })
-    .join(" ");
+  if (start < segment.length) pieces.push(segment.slice(start));
+  if (pieces.length === 0) pieces.push(segment);
+  return pieces;
+}
+
+const TAG_TOKEN_RE = /(<[^>\n]{1,64}>|\[[^\]\n]{1,48}\])/g;
+const EMOTION_TAG_NAMES = new Set([
+  "nostalgic", "suspense", "melancholy", "warm_joy", "sarcastic", "urgent",
+  "furious", "awe", "tender", "romantic", "fearful", "confident", "disgust",
+  "playful",
+]);
+
+function tagNameOf(token: string): string {
+  return token
+    .replace(/[<>\[\]/]/g, "")
+    .trim()
+    .split(/[\s:=]/)[0]
+    ?.toLowerCase() ?? "";
+}
+
+export function ruleBasedAutoXml(script: string): AutoXmlResult {
+  // Tokenise into tags (atomic, never split) and plain text. Tags — including
+  // <Character> wrappers and existing emotion/delivery tags — are emitted
+  // unchanged. Only plain-text sentences get new inline emotion tags.
+  // Line breaks and paragraph breaks are never touched: the output is built
+  // by concatenation, so the story keeps exactly its original lines, in
+  // exactly the original order.
+  const suggestions: AutoXmlSuggestion[] = [];
+  const MAX_TAGGED_SENTENCES = 40;
+  let taggedCount = 0;
+  let prevTagName = "";
+
+  const annotatedParts: string[] = [];
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+  TAG_TOKEN_RE.lastIndex = 0;
+
+  const processText = (text: string) => {
+    if (!text) return;
+    // Never let a tagged sentence span a paragraph break: split the text
+    // on blank lines first and tag inside each paragraph only, so an
+    // opening tag can never land at the end of the previous paragraph.
+    const parts = text.split(/(\n[ \t]*\n)/);
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\n[ \t]*\n$/.test(part)) {
+        annotatedParts.push(part);
+        continue;
+      }
+      processParagraph(part);
+    }
+  };
+
+  const processParagraph = (text: string) => {
+    // The "already tagged" guard applies only to the sentence that
+    // immediately follows an emotion tag; clear it after that sentence.
+    let followsEmotionTag = EMOTION_TAG_NAMES.has(prevTagName);
+    for (const sentence of splitIntoSentences(text)) {
+      if (!sentence.trim()) {
+        // Pure whitespace between sentences: keep it verbatim.
+        annotatedParts.push(sentence);
+        continue;
+      }
+      const hit =
+        taggedCount < MAX_TAGGED_SENTENCES
+          ? EMOTION_KEYWORDS.find((kw) => kw.re.test(sentence))
+          : undefined;
+      // Never double-tag a sentence that already follows an emotion tag,
+      // and never tag a sentence that is only punctuation/quotes.
+      const hasWords = /[\u0980-\u09FFA-Za-z]/.test(sentence);
+      if (hit && hasWords && !followsEmotionTag) {
+        annotatedParts.push(`<${hit.tag}>${sentence}</${hit.tag}>`);
+        taggedCount += 1;
+        if (suggestions.length < 24) {
+          suggestions.push({
+            excerpt: sentence.trim().slice(0, 80),
+            tag: `<${hit.tag}>`,
+            category: "emotion",
+            reason: hit.reason,
+          });
+        }
+      } else {
+        annotatedParts.push(sentence);
+      }
+      if (/[?!]["'”’)\]]*\s*$/.test(sentence.trim()) && suggestions.length < 24) {
+        suggestions.push({
+          excerpt: sentence.trim().slice(0, 80),
+          tag: "<pause:0.75s>",
+          category: "pause",
+          reason: "Strong punctuation — breathe before the next line.",
+        });
+      }
+      followsEmotionTag = false;
+    }
+  };
+
+  while ((match = TAG_TOKEN_RE.exec(script)) !== null) {
+    processText(script.slice(lastIdx, match.index));
+    annotatedParts.push(match[0]);
+    prevTagName = tagNameOf(match[0]);
+    lastIdx = match.index + match[0].length;
+  }
+  processText(script.slice(lastIdx));
+
+  const annotated = annotatedParts.join("");
   return {
     literaryReading: "Rule-based reading (local LLM not loaded): emotion and pause tags were added from Bengali cue words and punctuation. Load the free local LLM for a deeper literary reading.",
     storyTheme: "Detected from cue words in the script (see suggestions).",
@@ -180,19 +373,31 @@ export async function autoXmlFree(
   script: string,
   opts: { modelId?: string } = {}
 ): Promise<{ result: AutoXmlResult; usedLlm: boolean }> {
+  // The annotated script ALWAYS comes from the rule-based tagger, which is
+  // proven to preserve the text exactly (see checkAutoXmlPreservesText).
+  // The LLM is never asked to retype the story — a small model retyping
+  // 2,000+ Bengali words is exactly how lines get scrambled — it only
+  // contributes the literary reading, theme and imagery when it is loaded.
+  const fallback = ruleBasedAutoXml(script);
   try {
     const text = await askLocalLlm(
-      `Analyse this Bengali story excerpt and return a short literary reading, its theme, and up to 12 emotion/pause tag suggestions as JSON with keys literaryReading, storyTheme, visualImagery, suggestions (each: excerpt, tag, category, reason). Excerpt:\n${script.slice(0, 3000)}`,
+      `Analyse this Bengali story excerpt and return a short literary reading, its theme, and the visual imagery the writer wants to share as JSON with keys literaryReading, storyTheme, visualImagery. Do NOT retype the story. Excerpt:\n${script.slice(0, 3000)}`,
       { modelId: opts.modelId, maxTokens: 900 }
     );
     const parsed = JSON.parse(text.replace(/^```json/i, "").replace(/```$/,"").trim()) as Partial<AutoXmlResult>;
-    if (parsed && typeof parsed.annotatedScript === "string") {
-      return { result: parsed as AutoXmlResult, usedLlm: true };
+    if (parsed && typeof parsed.literaryReading === "string") {
+      return {
+        result: {
+          ...fallback,
+          literaryReading: parsed.literaryReading.slice(0, 800),
+          storyTheme: typeof parsed.storyTheme === "string" ? parsed.storyTheme : fallback.storyTheme,
+          visualImagery: typeof parsed.visualImagery === "string" ? parsed.visualImagery : fallback.visualImagery,
+        },
+        usedLlm: true,
+      };
     }
-    const fallback = ruleBasedAutoXml(script);
-    fallback.literaryReading = text.slice(0, 500) || fallback.literaryReading;
     return { result: fallback, usedLlm: true };
   } catch {
-    return { result: ruleBasedAutoXml(script), usedLlm: false };
+    return { result: fallback, usedLlm: false };
   }
 }

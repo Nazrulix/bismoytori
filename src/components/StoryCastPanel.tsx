@@ -1,5 +1,7 @@
+import { useState } from "react";
 import {
   AlertCircle,
+  ChevronDown,
   Loader2,
   Play,
   Plus,
@@ -10,6 +12,7 @@ import {
 import { getVoiceDepthOption, MAX_ECONOMY_WORDS } from "../data/presets";
 import type { StudioCharacter, TtsModel } from "../types/voice";
 import type { StoryCastAnalysis } from "../utils/storyAnalyzer";
+import type { ScriptSection } from "../utils/scriptSections";
 
 interface StoryCastPanelProps {
   analysis: StoryCastAnalysis;
@@ -23,6 +26,11 @@ interface StoryCastPanelProps {
   onAuditionCharacter: (char: StudioCharacter) => void;
   onCreateCharacterForName: (rawName: string) => void;
   onClose: () => void;
+  /** Per-part character assignment (v7): one entry per paragraph block. */
+  sections?: ScriptSection[];
+  characters?: StudioCharacter[];
+  defaultNarratorName?: string;
+  onAssignSection?: (sectionIndex: number, characterTag: string | null) => void;
 }
 
 export function StoryCastPanel({
@@ -37,7 +45,12 @@ export function StoryCastPanel({
   onAuditionCharacter,
   onCreateCharacterForName,
   onClose,
+  sections,
+  characters,
+  defaultNarratorName,
+  onAssignSection,
 }: StoryCastPanelProps) {
+  const [sectionsOpen, setSectionsOpen] = useState(false);
   return (
     <div className="shrink-0 bg-[#11151E] border-b border-[#1E2330]">
       {/* Panel header */}
@@ -230,6 +243,76 @@ export function StoryCastPanel({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Who speaks each part (v7): per-section character assignment */}
+      {sections && sections.length > 0 && characters && onAssignSection && (
+        <div className="border-t border-[#1A202D]">
+          <button
+            type="button"
+            onClick={() => setSectionsOpen((v) => !v)}
+            className="w-full px-4 sm:px-5 py-2 flex items-center justify-between gap-2 text-left hover:bg-[#151A26] transition-colors"
+            aria-expanded={sectionsOpen}
+          >
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#F4F5F7]">
+              <Users className="w-3.5 h-3.5 text-[#E59A3C]" />
+              <span>Who speaks each part</span>
+              <span className="text-[10.5px] font-normal text-[#8A93A5]">
+                — pick a character per section; generation uses that voice
+              </span>
+            </span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-[#8A93A5] transition-transform ${
+                sectionsOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {sectionsOpen && (
+            <div className="max-h-56 overflow-y-auto studio-scroll divide-y divide-[#181D29]">
+              {sections.map((section) => {
+                const assigned = section.characterTag ?? "";
+                return (
+                  <div
+                    key={section.index}
+                    className="px-4 sm:px-5 py-2 flex items-center gap-3 text-xs"
+                  >
+                    <span className="font-mono text-[10px] tabular-nums text-[#5D667A] w-4 shrink-0">
+                      {String(section.index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[#C5CBD6]">
+                      {section.preview || "—"}
+                      <span className="text-[#5D667A]"> · {section.words}w</span>
+                    </span>
+                    <select
+                      value={assigned}
+                      onChange={(e) =>
+                        onAssignSection(
+                          section.index,
+                          e.target.value || null
+                        )
+                      }
+                      aria-label={`Character for section ${section.index + 1}`}
+                      className="h-6 shrink-0 rounded border border-[#252B3B] bg-[#141822] text-[11px] text-[#D0D5DF] px-1.5 outline-none focus:border-[#E59A3C]/60"
+                    >
+                      <option value="">
+                        {defaultNarratorName
+                          ? `Default (${defaultNarratorName})`
+                          : "Default narrator"}
+                      </option>
+                      {characters.map((c) => (
+                        <option key={c.id} value={c.name}>
+                          {c.name}
+                          {c.banglaName ? ` (${c.banglaName})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

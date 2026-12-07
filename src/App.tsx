@@ -150,9 +150,15 @@ import {
 } from "./utils/freeEngine";
 import {
   autoXmlFree,
+  checkAutoXmlPreservesText,
   loadLocalLlm,
   transliterateBanglish,
+  type AutoXmlTextCheck,
 } from "./utils/localLlm";
+import {
+  setSectionCharacter,
+  splitScriptIntoSections,
+} from "./utils/scriptSections";
 import {
   deleteProject,
   getActiveProjectId,
@@ -255,27 +261,6 @@ function loadInitialCharacters(): StudioCharacter[] {
 
 function normalizeTagLookupKey(raw: string): string {
   return raw.trim().replace(/[_\s]+/g, " ").toLowerCase();
-}
-
-/**
- * Ensures every XML tag (<Emotion>, <Delivery>, <pause:0.5s>, <breath>, etc.)
- * starts cleanly on its own line after Auto XML applies annotations.
- */
-function formatXmlTagsOnNewLines(input: string): string {
-  if (!input.trim()) return input;
-  let out = input.replace(/\r\n/g, "\n");
-  // Start every opening XML tag (<Tag> or <pause:...>) on a new line
-  out = out.replace(/([^\n])[ \t]*(<(?!\/)[^<>\n]{1,48}>)/g, "$1\n$2");
-  // Break onto a new line right after <pause:...> when followed by text
-  out = out.replace(/(<pause\s*[:=]\s*\d+(?:\.\d+)?\s*s?\s*\/?>)[ \t]*([^\n])/gi, "$1\n$2");
-  // Start prose/next tag cleanly on a new line after closing tags (</Tag>)
-  out = out.replace(/(<\/[^<>\n]{1,48}>)[ \t]*([^\n])/g, "$1\n$2");
-  // Tidy trailing spaces and excessive blank lines
-  out = out
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  return out;
 }
 
 function buildInitialDialogueLines(cast: StudioCharacter[]): DialogueLine[] {
@@ -3750,12 +3735,22 @@ export default function App() {
 
   const handleApplyAutoXml = useCallback(() => {
     if (!autoXmlResult?.annotatedScript) return;
+    // Safety net (v7): never apply an Auto XML result that changes the
+    // story itself. The tagger only inserts tags inline, so the plain
+    // text must be identical — if this check ever fails, refuse to apply
+    // instead of scrambling the script (the v6 bug).
+    const check = checkAutoXmlPreservesText(script, autoXmlResult.annotatedScript);
+    if (!check.identical) {
+      setErrorMessage(
+        `Auto XML was NOT applied: the analysis would change the story text (${check.wordsChanged} words changed, ${check.linesLost} lines lost). Your script is untouched — try Re-Analyze, or use Undo if anything already changed.`
+      );
+      return;
+    }
     const savedScrollTop = textareaRef.current?.scrollTop ?? 0;
-    const formatted = formatXmlTagsOnNewLines(autoXmlResult.annotatedScript);
     if (!scriptBaseline && script.trim()) {
       setScriptBaseline(script);
     }
-    updateScriptWithHistory(formatted);
+    updateScriptWithHistory(autoXmlResult.annotatedScript);
     setAutoXmlOpen(false);
     requestAnimationFrame(() => {
       if (textareaRef.current) {
@@ -3763,9 +3758,41 @@ export default function App() {
       }
     });
     showNotice(
-      `Applied ${autoXmlResult.suggestions.length} Auto XML notations with each tag on a new line (Ctrl+Z to undo).`
+      `Applied ${check.tagsAdded} Auto XML notations — 0 lines moved, 0 words changed (Ctrl+Z to undo).`
     );
   }, [autoXmlResult, script, scriptBaseline, updateScriptWithHistory, showNotice]);
+
+  // What "Apply to Script" would do, checked live against the current
+  // script — shown in the Auto XML panel before the user commits.
+  const autoXmlTextCheck: AutoXmlTextCheck | null = useMemo(
+    () =>
+      autoXmlResult?.annotatedScript
+        ? checkAutoXmlPreservesText(script, autoXmlResult.annotatedScript)
+        : null,
+    [autoXmlResult, script]
+  );
+
+  // Per-part character assignment (v7): each paragraph block of the script
+  // can be assigned to one of the 5 characters. The assignment is stored
+  // as a <Character> wrapper in the script text itself, so it is saved
+  // with the project and honoured by generation (see freeEngine.ts).
+  const scriptSections = useMemo(
+    () => splitScriptIntoSections(script),
+    [script]
+  );
+  const handleAssignSectionCharacter = useCallback(
+    (sectionIndex: number, characterTag: string | null) => {
+      const next = setSectionCharacter(script, sectionIndex, characterTag);
+      if (next === script) return;
+      updateScriptWithHistory(next);
+      showNotice(
+        characterTag
+          ? `Section ${sectionIndex + 1} will be spoken by ${characterTag}.`
+          : `Section ${sectionIndex + 1} is back to the default narrator.`
+      );
+    },
+    [script, updateScriptWithHistory, showNotice]
+  );
 
   const handleScriptUndo = useCallback(() => {
     const savedScrollTop = textareaRef.current?.scrollTop ?? 0;
@@ -4386,8 +4413,16 @@ export default function App() {
       setActiveTakeId(take.id);
       setFreeHasSavedChunks(false);
       await clearFreeJobChunks(jobId);
+      // v7: name the cast actually used — with per-part assignment, the
+      // audio may have several voices; each one is the same fixed voice
+      // artist throughout (see CHARACTER_LOCAL_VOICES).
+      const castNames = result.voicesUsed
+        .map((v) => characters.find((c) => c.baseVoice === v)?.name ?? v)
+        .filter((n, i, a) => a.indexOf(n) === i);
       showNotice(
-        `Free audiobook ready: ${activeCharacter.name} · ${formatDurationHuman(Math.round(result.durationSec))} · ${result.chunks} chunks · 0 API calls.`
+        castNames.length > 1
+          ? `Free audiobook ready: mixed cast ${castNames.join(", ")} · ${formatDurationHuman(Math.round(result.durationSec))} · ${result.chunks} chunks · 0 API calls.`
+          : `Free audiobook ready: ${activeCharacter.name} · ${formatDurationHuman(Math.round(result.durationSec))} · ${result.chunks} chunks · 0 API calls.`
       );
     } catch (err: unknown) {
       if (err instanceof Error && /cancelled/i.test(err.message)) {
@@ -4401,7 +4436,7 @@ export default function App() {
       freeControllerRef.current = null;
     }
   }, [
-    script, model, activeCharacter, freeMature, showNotice, createFreeTake,
+    script, model, activeCharacter, characters, freeMature, showNotice, createFreeTake,
   ]);
 
   const handleResumeFree = useCallback(async () => {
@@ -5797,6 +5832,7 @@ export default function App() {
                 <AutoXmlPanel
                   result={autoXmlResult}
                   isAnalyzing={isAnalyzingAutoXml}
+                  textCheck={autoXmlTextCheck}
                   onApplyToScript={handleApplyAutoXml}
                   onReAnalyze={requestRunAutoXml}
                   onClose={() => setAutoXmlOpen(false)}
@@ -5817,6 +5853,10 @@ export default function App() {
                   onAuditionCharacter={requestAuditionCharacter}
                   onCreateCharacterForName={handleCreateCharacterForName}
                   onClose={() => setStoryCastOpen(false)}
+                  sections={scriptSections}
+                  characters={characters}
+                  defaultNarratorName={activeCharacter.name}
+                  onAssignSection={handleAssignSectionCharacter}
                 />
               )}
 

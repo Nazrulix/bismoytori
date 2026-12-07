@@ -403,7 +403,33 @@ export interface IndicTinySynthesizeOptions {
   voice: IndicTinyVoice;
   /** >1 talks faster (reference: speed scales length_scale). Default 1. */
   speed?: number;
+  /**
+   * Seed for the flow-decoder noise (v7). When given, the same voice +
+   * text always produces the same audio — a character never drifts
+   * between chunks, sections, or sessions. When omitted, a random seed
+   * is used (old behaviour).
+   */
+  seed?: number;
   onProgress?: (pct: number, status: string) => void;
+}
+
+/**
+ * Deterministic seed for one voice + one text (v7 voice consistency).
+ * FNV-1a hash: the same character speaking the same words always gets
+ * the same seed (so the same audio), different words get different
+ * noise, and the seed never depends on run order, chunk index, or time.
+ * The voice itself — female/male speaker id, pitch offset, rate — is
+ * fixed per character in freeEngine.ts (CHARACTER_LOCAL_VOICES), so a
+ * character can never switch underlying voice or pitch between chunks.
+ */
+export function indicTinySeedFor(voice: IndicTinyVoice, text: string): number {
+  let h = 0x811c9dc5;
+  const s = `${voice}:${text}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
 }
 
 /** Synthesize one piece of Bengali text (sentence-chunked, reference behaviour). */
@@ -424,7 +450,13 @@ export async function synthesizeIndicTiny(
   const spk = config.voices[opts.voice];
   const spkRow = config.ids.speakers[spk];
   const lengthScale = (config.synthesis.length_scale[spk] ?? 1) / Math.max(0.25, Math.min(4, opts.speed ?? 1));
-  const rng = mulberry32((Math.random() * 0xffffffff) >>> 0);
+  // v7: deterministic noise per (voice, text) when a seed is given, so a
+  // character sounds like the same voice artist in every chunk and every
+  // run. Previously this was Math.random() on every call — the same
+  // character's timbre jittered run to run.
+  const rng = mulberry32(
+    opts.seed !== undefined ? opts.seed >>> 0 : (Math.random() * 0xffffffff) >>> 0
+  );
   const pieces: Float32Array[] = [];
   const pause = new Float32Array(Math.round(config.synthesis.sentence_pause_s * 24000));
 

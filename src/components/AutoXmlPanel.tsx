@@ -6,15 +6,19 @@ import {
   Loader2,
   Mic,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   Volume2,
   X,
 } from "lucide-react";
 import type { AutoXmlCategory, AutoXmlResult } from "../types/voice";
+import type { AutoXmlTextCheck } from "../utils/localLlm";
 
 interface AutoXmlPanelProps {
   result: AutoXmlResult | null;
   isAnalyzing: boolean;
+  /** Live safety check of the result against the current script (v7). */
+  textCheck?: AutoXmlTextCheck | null;
   onApplyToScript: () => void;
   onReAnalyze: () => void;
   onClose: () => void;
@@ -49,6 +53,7 @@ const CATEGORY_META: Record<
 export function AutoXmlPanel({
   result,
   isAnalyzing,
+  textCheck,
   onApplyToScript,
   onReAnalyze,
   onClose,
@@ -85,7 +90,7 @@ export function AutoXmlPanel({
           {result && (
             <button
               type="button"
-              disabled={isAnalyzing}
+              disabled={isAnalyzing || (textCheck != null && !textCheck.identical)}
               onClick={onApplyToScript}
               className="h-7 px-3 inline-flex items-center gap-1.5 rounded-md bg-[#E59A3C] hover:bg-[#F0AD54] text-[#0C0E12] text-[11px] font-semibold disabled:opacity-40 transition-colors"
             >
@@ -119,6 +124,24 @@ export function AutoXmlPanel({
           </div>
         ) : result ? (
           <>
+            {/* Text-safety check (v7): what Apply will — and will not — do */}
+            {textCheck && (
+              <div
+                className={`px-2.5 py-2 rounded-lg border text-[11.5px] leading-snug flex items-start gap-2 ${
+                  textCheck.identical
+                    ? "border-[#22C55E]/30 bg-[#22C55E]/8 text-[#BBF7D0]"
+                    : "border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FECACA]"
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                <span>
+                  {textCheck.identical
+                    ? `Text check passed: ${textCheck.tagsAdded} tags will be added inline — 0 lines moved, 0 words changed, nothing lost. Your story stays exactly as written; Undo (Ctrl+Z) still restores it.`
+                    : `Text check FAILED: this result would change ${textCheck.wordsChanged} words and lose ${textCheck.linesLost} of ${textCheck.lineCount} lines. Apply is disabled — your script is untouched. Press Re-Analyze to try again.`}
+                </span>
+              </div>
+            )}
+
             {/* Literary Understanding Summary */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div className="p-2.5 rounded-lg border border-[#222838] bg-[#0D1017] space-y-1">

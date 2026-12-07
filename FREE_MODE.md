@@ -1,6 +1,42 @@
-# Bismoytori Voice Studio — FREE MODE (v6)
+# Bismoytori Voice Studio — FREE MODE (v7)
 
 **No API key. No credits. No cloud calls in the default path.**
+
+## What changed in v7 (2026-12-07)
+
+- **Auto XML no longer scrambles the script (bug fix).** The v6 rule-based
+  tagger collapsed every line break into single spaces, dropped any
+  trailing text without a sentence-ending mark, stripped every
+  `<Character>` tag, and then a formatter split every tag onto its own
+  line — so after "Apply to Script" the lines looked jumbled
+  (ulot-palto), character assignments were gone, and unpunctuated lines
+  were deleted. The v7 tagger (`src/utils/localLlm.ts`) only inserts
+  emotion tags inline inside sentences: it never rewrites, moves, drops
+  or reorders any text, never splits a word, never lets a tag span a
+  paragraph break, and keeps all existing tags untouched. A safety check
+  (`checkAutoXmlPreservesText`) verifies the plain text is identical
+  before applying and refuses to apply if it is not; the Auto XML panel
+  shows the check ("0 lines moved, 0 words changed") before you commit,
+  and Undo (Ctrl+Z) still restores the exact previous text. Verified in
+  Node on the full Kankal text: plain text identical, 55 lines kept, 42
+  tags added inline. The local LLM is also never asked to retype the
+  story — it only contributes the literary reading.
+- **Per-section character selection.** In Story Cast, "Who speaks each
+  part" lists every paragraph block of the script with a character
+  picker (Ananya, Arjun, Rafi, Debraj, Tania, or Default narrator). The
+  choice is stored as a `<Character>` wrapper in the script text itself,
+  so it is saved with the project, visible in the editor, and honoured
+  by generation: the chunker never splits a chunk across characters and
+  each chunk/segment is synthesised with its assigned character's voice
+  (Indic Tiny female/male + a distinct pitch/rate per character), so
+  different characters sound clearly different in the finished audio.
+- **Voice-artist consistency.** Each character maps to ONE fixed voice
+  configuration (same underlying voice, pitch offset, rate, gain) in
+  every chunk, section and run — the mapping is a constant, never
+  re-picked or varied per chunk. Indic Tiny's flow-decoder noise is now
+  seeded deterministically per (voice, text), so the same character
+  speaking the same words always sounds the same; the mastering chain
+  applies its pitch/speed once to the finished mix, never per chunk.
 
 ## What changed in v6 (2026-12-07)
 

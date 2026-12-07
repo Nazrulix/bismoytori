@@ -55,6 +55,14 @@ export interface LocalVoiceMapping {
 }
 
 export const CHARACTER_LOCAL_VOICES: LocalVoiceMapping[] = [
+  // v7 voice-artist consistency: this table is a module-level constant —
+  // one fixed voice, pitch offset, rate and gain per character, used in
+  // every chunk, every section and every run. Nothing here is re-picked,
+  // randomised, or varied per chunk, so a character can never drift or
+  // switch underlying voice (female/male) mid-audiobook. Indic Tiny's
+  // flow-decoder noise is additionally seeded per (voice, text) — see
+  // indicTinySeedFor in indicTiny.ts. The mastering chain applies its
+  // pitch/speed settings once to the finished mix, never per chunk.
   { geminiVoice: "Kore", characterName: "Ananya", pitchSemitones: 2, rate: 1.0, gainDb: 0, note: "Local Bengali voice · brightened +2 st" },
   { geminiVoice: "Charon", characterName: "Arjun", pitchSemitones: -3, rate: 0.95, gainDb: 1, note: "Local Bengali voice · deepened −3 st, slower" },
   { geminiVoice: "Puck", characterName: "Rafi", pitchSemitones: 4, rate: 1.08, gainDb: 0, note: "Local Bengali voice · brightened +4 st, livelier" },
@@ -165,6 +173,40 @@ export interface ScriptSegment {
   gain: number;
   whisper: boolean;
   emotion?: string;
+  /**
+   * Voice for this segment, from a <Character> wrapper tag (v7 per-part
+   * character assignment). Undefined = the chunk's default narrator voice.
+   */
+  voice?: VoiceName;
+}
+
+/**
+ * Character tag name (English, Bangla, or Gemini voice name) -> the voice
+ * the free engines synthesise with. The 5 studio characters map to 2 real
+ * Bengali voices (Indic Tiny female/male) plus distinct pitch/rate per
+ * character (see CHARACTER_LOCAL_VOICES), so each character still sounds
+ * clearly different.
+ */
+export const CHARACTER_TAG_TO_VOICE: Record<string, VoiceName> = {
+  ananya: "Kore",
+  "অনন্যা": "Kore",
+  kore: "Kore",
+  arjun: "Charon",
+  "অর্জুন": "Charon",
+  charon: "Charon",
+  rafi: "Puck",
+  "রাফি": "Puck",
+  puck: "Puck",
+  debraj: "Fenrir",
+  "দেবরাজ": "Fenrir",
+  fenrir: "Fenrir",
+  tania: "Zephyr",
+  "তানিয়া": "Zephyr",
+  zephyr: "Zephyr",
+};
+
+export function voiceForCharacterTag(tagName: string): VoiceName | null {
+  return CHARACTER_TAG_TO_VOICE[tagName.trim().toLowerCase()] ?? null;
 }
 
 /** Tags the parser understands. Unknown tags are stripped, never spoken. */
@@ -191,6 +233,9 @@ export function parseScriptSegments(raw: string): ScriptSegment[] {
   let gain = 1;
   let whisper = false;
   let emotion: string | undefined;
+  // v7: a <Character> wrapper switches the voice for the segments that
+  // follow it, until its closing tag (or the next character tag).
+  let voice: VoiceName | undefined;
 
   for (const part of parts) {
     if (!part) continue;
@@ -206,6 +251,13 @@ export function parseScriptSegments(raw: string): ScriptSegment[] {
       if (isClosing) {
         if (tagName === "slow" || tagName === "fast") rate = 1;
         if (tagName === "whisper") { whisper = false; gain = 1; }
+        // Closing a character wrapper hands the voice back to the narrator.
+        if (voiceForCharacterTag(tagName)) voice = undefined;
+        continue;
+      }
+      const charVoice = voiceForCharacterTag(tagName);
+      if (charVoice) {
+        voice = charVoice;
         continue;
       }
       if (tagName === "slow") rate = 0.85;
@@ -221,7 +273,7 @@ export function parseScriptSegments(raw: string): ScriptSegment[] {
     }
     const text = stripScriptTags(part);
     if (!text) continue;
-    segments.push({ text, pauseAfterSec: pendingPause, rate, gain, whisper, emotion });
+    segments.push({ text, pauseAfterSec: pendingPause, rate, gain, whisper, emotion, voice });
     pendingPause = 0;
   }
   return segments;
@@ -237,6 +289,61 @@ export interface TextChunk {
   words: number;
   /** chapter number (1-based), derived from headings / every N words */
   chapter: number;
+  /**
+   * Voice for this chunk, from a <Character> wrapper around its section
+   * (v7 per-part character assignment). Undefined = default narrator.
+   */
+  characterVoice?: VoiceName;
+}
+
+/**
+ * Split the raw script into character turns: a turn is the text between
+ * <Character> ... </Character> wrapper tags (or un-wrapped text, voice
+ * null). The wrapper tags themselves are removed from the turn text —
+ * the voice travels on the turn instead — while emotion/delivery/pause
+ * tags are kept for parseScriptSegments to honour.
+ */
+function splitIntoCharacterTurns(
+  rawText: string
+): Array<{ voice: VoiceName | null; text: string }> {
+  const turns: Array<{ voice: VoiceName | null; text: string }> = [];
+  const tagRe = /<\/?[^>]{1,64}>/g;
+  let currentVoice: VoiceName | null = null;
+  let current = "";
+  let lastIdx = 0;
+  let m: RegExpExecArray | null;
+  const flush = () => {
+    if (current.trim()) turns.push({ voice: currentVoice, text: current });
+    current = "";
+  };
+  while ((m = tagRe.exec(rawText)) !== null) {
+    const tag = m[0];
+    const isClosing = tag.startsWith("</");
+    const name = tag
+      .replace(/[<>/]/g, "")
+      .trim()
+      .split(/[\s:=]/)[0]
+      ?.toLowerCase() ?? "";
+    const charVoice = voiceForCharacterTag(name);
+    if (!charVoice) {
+      // Not a character tag: keep it in the current turn's text.
+      current += rawText.slice(lastIdx, m.index + tag.length);
+      lastIdx = m.index + tag.length;
+      continue;
+    }
+    current += rawText.slice(lastIdx, m.index);
+    if (isClosing) {
+      flush();
+      currentVoice = null;
+    } else {
+      flush();
+      currentVoice = charVoice;
+    }
+    lastIdx = m.index + tag.length;
+  }
+  current += rawText.slice(lastIdx);
+  flush();
+  return turns.length > 0 ? turns : [{ voice: null, text: rawText }];
 }
 
 export function splitScriptIntoChunks(
@@ -244,47 +351,52 @@ export function splitScriptIntoChunks(
   targetWords = 180,
   chapterWords = 1500
 ): TextChunk[] {
-  const clean = stripScriptTags(rawText);
-  if (!clean) return [];
-  // Sentence-aware split: keep sentences whole.
-  const sentences = clean.match(/[^।.!?]+[।.!?]+["'”’)]?\s*/g) ?? [clean];
+  // Chunk inside each character turn, never across one, so a chunk (and
+  // the voice it is generated with) always belongs to one character.
   const chunks: TextChunk[] = [];
-  let current = "";
-  let currentWords = 0;
   let totalWords = 0;
-  const flush = () => {
-    if (!current.trim()) return;
-    const words = current.trim().split(/\s+/).length;
-    totalWords += words;
-    chunks.push({
-      index: chunks.length,
-      text: current.trim(),
-      words,
-      chapter: Math.max(1, Math.floor(totalWords / chapterWords) + 1),
-    });
-    current = "";
-    currentWords = 0;
-  };
-  // A single sentence longer than the target (e.g. unpunctuated text) is
-  // hard-split at word boundaries so no chunk can grow unbounded.
-  const expanded: string[] = [];
-  for (const s of sentences) {
-    const words = s.trim().split(/\s+/);
-    if (words.length <= targetWords) {
-      expanded.push(s.trim());
-      continue;
+  for (const turn of splitIntoCharacterTurns(rawText)) {
+    const clean = stripScriptTags(turn.text);
+    if (!clean) continue;
+    // Sentence-aware split: keep sentences whole.
+    const sentences = clean.match(/[^।.!?]+[।.!?]+["'”’)]?\s*/g) ?? [clean];
+    let current = "";
+    let currentWords = 0;
+    const flush = () => {
+      if (!current.trim()) return;
+      const words = current.trim().split(/\s+/).length;
+      totalWords += words;
+      chunks.push({
+        index: chunks.length,
+        text: current.trim(),
+        words,
+        chapter: Math.max(1, Math.floor(totalWords / chapterWords) + 1),
+        characterVoice: turn.voice ?? undefined,
+      });
+      current = "";
+      currentWords = 0;
+    };
+    // A single sentence longer than the target (e.g. unpunctuated text) is
+    // hard-split at word boundaries so no chunk can grow unbounded.
+    const expanded: string[] = [];
+    for (const s of sentences) {
+      const words = s.trim().split(/\s+/);
+      if (words.length <= targetWords) {
+        expanded.push(s.trim());
+        continue;
+      }
+      for (let i = 0; i < words.length; i += targetWords) {
+        expanded.push(words.slice(i, i + targetWords).join(" "));
+      }
     }
-    for (let i = 0; i < words.length; i += targetWords) {
-      expanded.push(words.slice(i, i + targetWords).join(" "));
+    for (const s of expanded) {
+      const w = s.trim().split(/\s+/).length;
+      if (currentWords + w > targetWords && currentWords > 0) flush();
+      current += (current ? " " : "") + s.trim();
+      currentWords += w;
     }
+    flush();
   }
-  for (const s of expanded) {
-    const w = s.trim().split(/\s+/).length;
-    if (currentWords + w > targetWords && currentWords > 0) flush();
-    current += (current ? " " : "") + s.trim();
-    currentWords += w;
-  }
-  flush();
   return chunks;
 }
 
@@ -536,19 +648,24 @@ export async function synthesizeChunkFree(
   chunkText: string,
   opts: SynthesizeChunkOptions
 ): Promise<{ audio: Float32Array<ArrayBuffer>; sampleRate: number }> {
-  const mapping = localVoiceFor(opts.characterVoice);
   const segments = parseScriptSegments(chunkText);
   const pieces: Float32Array[] = [];
   let sampleRate = 16000;
 
   for (const seg of segments) {
+    // v7: each segment uses its own character's voice when the script
+    // assigns one (<Character> wrapper), otherwise the chunk narrator.
+    // That is what makes characters audibly different in the finished
+    // audio: Indic Tiny female/male + a distinct pitch/rate per character.
+    const voice = seg.voice ?? opts.characterVoice;
+    const mapping = localVoiceFor(voice);
     let audio: Float32Array;
     if (opts.engine === "local-kokoro-en") {
       const tts = await loadKokoroEnglish(opts.onProgress) as {
         generate: (text: string, o: { voice: string; speed: number }) => Promise<{ audio: Float32Array; sampling_rate: number }>;
       };
       const out = await tts.generate(seg.text, {
-        voice: KOKORO_VOICES[opts.characterVoice],
+        voice: KOKORO_VOICES[voice],
         speed: Math.max(0.5, Math.min(2, seg.rate * (opts.mature ? 0.95 : 1))),
       });
       audio = out.audio;
@@ -556,11 +673,15 @@ export async function synthesizeChunkFree(
     } else if (opts.engine === "local-indic-ben") {
       // Default (v2): Indic Tiny Bengali — two real voices, sentence-chunked
       // internally (see indicTiny.ts). Speed comes from the segment rate.
-      const { loadIndicTinyBengali, synthesizeIndicTiny, INDIC_TINY_VOICE_FOR_CHARACTER } = await import("./indicTiny");
+      const { loadIndicTinyBengali, synthesizeIndicTiny, INDIC_TINY_VOICE_FOR_CHARACTER, indicTinySeedFor } = await import("./indicTiny");
       await loadIndicTinyBengali(opts.onProgress);
+      const indicVoice = INDIC_TINY_VOICE_FOR_CHARACTER[voice];
       const out = await synthesizeIndicTiny(seg.text, {
-        voice: INDIC_TINY_VOICE_FOR_CHARACTER[opts.characterVoice],
+        voice: indicVoice,
         speed: Math.max(0.5, Math.min(2, seg.rate * (opts.mature ? 0.95 : 1))),
+        // v7: fixed seed per (voice, text) — the same character always
+        // sounds like the same voice artist, in every chunk and run.
+        seed: indicTinySeedFor(indicVoice, seg.text),
       });
       audio = out.audio;
       sampleRate = out.sampleRate;
@@ -575,7 +696,7 @@ export async function synthesizeChunkFree(
     // Slow/Fast rate is applied by the TTS call itself (Kokoro `speed`;
     // MMS has no rate control, so its segments keep natural timing and the
     // overall 0.95x mature rate is applied at mastering).
-    const pitch = mapping.pitchSemitones + (opts.mature && (opts.characterVoice === "Charon" || opts.characterVoice === "Fenrir") ? -1.5 : 0);
+    const pitch = mapping.pitchSemitones + (opts.mature && (voice === "Charon" || voice === "Fenrir") ? -1.5 : 0);
     audio = shiftPitchResample(audio, pitch);
     audio = applyGain(audio, seg.gain * (seg.whisper ? 0.8 : 1));
     pieces.push(audio);
@@ -647,7 +768,7 @@ export interface SynthesizeLongOptions {
 
 export async function synthesizeLongFree(
   opts: SynthesizeLongOptions
-): Promise<{ audio: Float32Array<ArrayBuffer>; sampleRate: number; chunks: number; durationSec: number }> {
+): Promise<{ audio: Float32Array<ArrayBuffer>; sampleRate: number; chunks: number; durationSec: number; voicesUsed: VoiceName[] }> {
   if (opts.engine === "local-speech") {
     throw new Error(
       "Device-voice preview cannot be exported. Load the free Bengali (Indic Tiny) voice to generate an audiobook file."
@@ -662,6 +783,7 @@ export async function synthesizeLongFree(
   let sampleRate = 16000;
   let wordsDone = 0;
   let durationSecSoFar = 0;
+  const voicesUsed: VoiceName[] = [];
 
   const report = (status: FreeJobProgress["status"], phase: string, error: string | null = null) => {
     const elapsedSec = (Date.now() - startedAt) / 1000;
@@ -705,9 +827,13 @@ export async function synthesizeLongFree(
       }
     }
     report("running", `Synthesizing chunk ${i + 1}/${chunks.length} · Chapter ${chunks[i].chapter} · ${chunks[i].words} words`);
+    // v7: a chunk assigned to a character is generated with that
+    // character's voice; unassigned chunks use the narrator.
+    const chunkVoice = chunks[i].characterVoice ?? opts.characterVoice;
+    if (!voicesUsed.includes(chunkVoice)) voicesUsed.push(chunkVoice);
     const out = await synthesizeChunkFree(chunks[i].text, {
       engine: opts.engine,
-      characterVoice: opts.characterVoice,
+      characterVoice: chunkVoice,
       mature: opts.mature,
     });
     sampleRate = out.sampleRate;
@@ -721,7 +847,7 @@ export async function synthesizeLongFree(
 
   const joined = concatFloat32(saved.map((s) => s.audio));
   report("completed", `Finished ${chunks.length} chunks · ${formatDurationSec(joined.length / sampleRate)}`);
-  return { audio: joined, sampleRate, chunks: chunks.length, durationSec: joined.length / sampleRate };
+  return { audio: joined, sampleRate, chunks: chunks.length, durationSec: joined.length / sampleRate, voicesUsed };
 }
 
 /** Remove a finished job's saved chunks from IndexedDB. */
