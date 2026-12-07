@@ -4622,7 +4622,7 @@ export default function App() {
     requestApiConfirmation({
       title: "Auto XML Literary Director",
       description:
-        "Analyze your story and suggest Emotion, Vocal Cue, Voice Delivery, and <=2s Pause tags (every tag starts on a new line; character tags untouched). Does NOT spend Voice TTS quota.",
+        "Analyze your story and suggest Emotion, Vocal Cue, Voice Delivery, and <=2s Pause tags inline inside sentences (your text, line order and wording stay exactly the same; character tags untouched). Does NOT spend Voice TTS quota.",
       creditPool: "text-ai",
       modelName: "gemini-4-hydrogen",
       estimatedCalls: 1,
