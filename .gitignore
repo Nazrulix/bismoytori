@@ -6,8 +6,3 @@ coverage/
 *.log
 .env*
 !.env.example
-
-# Audio renders / local test files — never commit renders or audio
-saved_renders/
-*.wav
-*.mp3

@@ -1,6 +1,38 @@
-# Bismoytori Voice Studio — FREE MODE (v5)
+# Bismoytori Voice Studio — FREE MODE (v6)
 
 **No API key. No credits. No cloud calls in the default path.**
+
+## What changed in v6 (2026-12-07)
+
+- **Engine & voices is now a slide-in drawer, not a strip in the centre
+  column.** The v4/v5 "Engine & voices" bar sat inside a centre column
+  whose ancestors are `h-screen overflow-hidden`, so when it expanded it
+  pushed the script editor to near-zero height and its own lower half
+  overflowed below the viewport with no scroll container to reach it —
+  the wheel did nothing and the user could neither scroll down to the
+  panel's bottom nor back up. The drawer (`src/components/EngineDrawer.tsx`)
+  fixes that by construction: it is a fixed overlay with its own internal
+  scroll, it locks the page behind it while open, and it closes with the
+  X button, Esc, or clicking the backdrop, returning focus to the button
+  that opened it. When closed it takes no space at all — the centre column
+  is only the story/script editor. Open it from the header "Engine &
+  voices" button or with Ctrl+E.
+- **Removed from Engine & voices:** the audiobook-length picker (15/30/45/60
+  min) and the "Audiobook length — N words in script" line. The target
+  length was UI-only — generation always synthesises the whole script, so
+  the `freeTargetMinutes` state is gone. The script's size is still shown
+  in Story Cast.
+- **Settings tab in the drawer:** Mature / Deep Cinematic toggle, music
+  ducking (toggle + dB slider, wired to the same state as the Studio
+  Drawer), a mastering summary with a jump to the Mastering tab, quick
+  MP3/WAV export + Export Studio, and the keyboard-shortcut list.
+- **Keyboard shortcuts added:** Ctrl+E opens/closes the Engine drawer,
+  Ctrl+S opens Export Studio (existing: Ctrl+Enter generate, Ctrl+F find,
+  Space play/pause). All are listed in the header Export &amp; Settings
+  menu and in the drawer's Settings tab.
+- **Generation progress while the drawer is closed:** a small chip above
+  the bottom dock shows chunk x of y, %, and time left while generating
+  (or paused / failed, with a tap to retry); it disappears when idle.
 
 ## What changed in v4 / v5 (2026-12-07)
 

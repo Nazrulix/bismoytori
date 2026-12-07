@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan to redesign Bismoytori Voice Studio into a full-viewport (100vh) 3-panel DAW-style audio workstation with fixed 56px top bar, adaptive collapsible Left Inspector, distraction-free Center Script Canvas, 3-tab Right Studio Drawer (Mastering, Reference Voice, Takes), and sticky 84px Bottom Audio Dock with draggable waveform Trim In/Out handles, preserving 100% of existing audio, Bangla, full-book, and 60-minute voice changing features.",
+  "updatedAt":  "2026-11-24T08:41:27.823268257Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

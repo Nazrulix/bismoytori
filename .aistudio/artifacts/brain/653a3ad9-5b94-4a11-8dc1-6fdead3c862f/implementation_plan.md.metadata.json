@@ -1,0 +1,6 @@
+{
+  "summary":  "Revised implementation plan for Bismoytori Voice Studio adding a dedicated Direct Audio Editor for user-provided voice samples (trim in/out, fade in/out, gain/normalize, pitch shift, 0.01x speed, 6-band EQ, save edited clip as take or clean reference, and mastered MP3 export) alongside pronouncer age control (10–65 in 5-year steps), voice matching, and similarity scoring.",
+  "updatedAt":  "2026-11-19T10:31:03.801411011Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Cpu,
   Download,
   FileText,
   FolderOpen,
@@ -16,12 +17,15 @@ import {
   LogOut,
   PanelLeft,
   PanelRight,
+  Pause,
   Pencil,
+  Play,
   Plus,
   Save,
   Search,
   Settings,
   Sliders,
+  Square,
   Trash2,
   X,
 } from "lucide-react";
@@ -43,7 +47,7 @@ import { CharacterEditorModal } from "./components/CharacterEditorModal";
 import { DialogueComposer } from "./components/DialogueComposer";
 import { EditorToolbar } from "./components/EditorToolbar";
 import { ExportStudioModal } from "./components/ExportStudioModal";
-import { FreeStudioPanel, type TargetMinutes } from "./components/FreeStudioPanel";
+import { EngineDrawer, type EngineDrawerTab } from "./components/EngineDrawer";
 import { HighlightedScriptEditor } from "./components/HighlightedScriptEditor";
 import { LeftInspector } from "./components/LeftInspector";
 import { MasteringConsole } from "./components/MasteringConsole";
@@ -136,6 +140,7 @@ import {
   countWords as countWordsFree,
   createFreeJobController,
   estimateDurationSec as estimateDurationFree,
+  formatDurationSec,
   loadKokoroEnglish,
   loadMmsBengali,
   speakPreviewWebSpeech,
@@ -325,6 +330,11 @@ export default function App() {
   const [mobileRightOpen, setMobileRightOpen] = useState(false);
   const [rightTab, setRightTab] = useState<RightDrawerTab>("mastering");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Engine & voices drawer — a fixed overlay, never an in-flow strip in
+  // the centre column (the old strip trapped scrolling: see EngineDrawer).
+  const [engineDrawerOpen, setEngineDrawerOpen] = useState(false);
+  const [engineDrawerTab, setEngineDrawerTab] =
+    useState<EngineDrawerTab>("engine");
   const [dockMode, setDockMode] = useState<DockMode>("expanded");
   const [editorView, setEditorView] = useState<"script" | "notes">("script");
   const [aiPromptNotes, setAiPromptNotes] = useState("");
@@ -455,7 +465,6 @@ export default function App() {
   const [freeVoiceProgress, setFreeVoiceProgress] = useState(0);
   const [freeVoiceReady, setFreeVoiceReady] = useState(false);
   const [freeMature, setFreeMature] = useState(true);
-  const [freeTargetMinutes, setFreeTargetMinutes] = useState<TargetMinutes>(60);
   const [freeJob, setFreeJob] = useState<FreeJobProgress | null>(null);
   const [freeHasSavedChunks, setFreeHasSavedChunks] = useState(false);
   const [freeLlmStatus, setFreeLlmStatus] = useState<string>(
@@ -4719,6 +4728,20 @@ export default function App() {
         return;
       }
 
+      // Ctrl/Cmd+E — Engine & voices drawer. Ctrl/Cmd+S — Export Studio.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        setEngineDrawerTab("engine");
+        setEngineDrawerOpen((v) => !v);
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        setExportModalOpen(true);
+        return;
+      }
+
       if (e.code === "Space" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const tag = (e.target as HTMLElement | null)?.tagName;
         const isEditable =
@@ -5209,6 +5232,26 @@ export default function App() {
             <PanelRight className="w-4 h-4" />
           </button>
 
+          {/* Engine & voices — opens the slide-in drawer (Ctrl+E). */}
+          <button
+            type="button"
+            onClick={() => {
+              setEngineDrawerTab("engine");
+              setEngineDrawerOpen(true);
+            }}
+            title="Engine & voices (Ctrl+E)"
+            aria-label="Open Engine and voices drawer"
+            aria-expanded={engineDrawerOpen}
+            className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              engineDrawerOpen
+                ? "border-[#E59A3C]/70 bg-[#E59A3C]/12 text-[#F0AD54]"
+                : "border-[#252B3B] bg-[#161A24] text-[#D0D5DF] hover:text-[#F4F5F7] hover:border-[#3A4358]"
+            }`}
+          >
+            <Cpu className="w-3.5 h-3.5 text-[#E59A3C]" />
+            <span className="hidden xl:inline">Engine &amp; voices</span>
+          </button>
+
           <div className="relative">
             <button
               type="button"
@@ -5467,6 +5510,18 @@ export default function App() {
                       </kbd>
                     </div>
                     <div className="flex items-center justify-between">
+                      <span>Engine &amp; voices drawer</span>
+                      <kbd className="font-mono text-[10px] text-[#D0D5DF]">
+                        Ctrl + E
+                      </kbd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Export Studio</span>
+                      <kbd className="font-mono text-[10px] text-[#D0D5DF]">
+                        Ctrl + S
+                      </kbd>
+                    </div>
+                    <div className="flex items-center justify-between">
                       <span>Find &amp; Replace</span>
                       <kbd className="font-mono text-[10px] text-[#D0D5DF]">
                         Ctrl + F
@@ -5669,39 +5724,9 @@ export default function App() {
                 }
               />
 
-              {/* Engine & voices — one slim bar, closed by default, so the
-                  script is the home screen. Full controls open on click. */}
-              <div className="shrink-0 px-4 pt-3">
-                <FreeStudioPanel
-                  script={script}
-                  languageMode={languageMode}
-                  activeCharacterVoice={activeCharacter.baseVoice}
-                  activeCharacterName={activeCharacter.name}
-                  engine={model as FreeEngineId}
-                  onEngineChange={(e) => setModel(e as TtsModel)}
-                  onLoadVoice={handleLoadFreeVoice}
-                  voiceStatus={freeVoiceStatus}
-                  voiceProgress={freeVoiceProgress}
-                  voiceReady={freeVoiceReady}
-                  mature={freeMature}
-                  onMatureChange={setFreeMature}
-                  targetMinutes={freeTargetMinutes}
-                  onTargetMinutesChange={setFreeTargetMinutes}
-                  job={freeJob}
-                  isGenerating={isGenerating}
-                  onGenerateFree={() => void handleGenerateFree()}
-                  onPauseResume={handlePauseResumeFree}
-                  onCancel={handleCancelFree}
-                  onResumeSaved={() => void handleResumeFree()}
-                  hasSavedChunks={freeHasSavedChunks}
-                  llmStatus={freeLlmStatus}
-                  llmProgress={freeLlmProgress}
-                  llmReady={freeLlmReady}
-                  onLoadLlm={handleLoadLocalLlm}
-                  onAnalyzeFree={() => void handleAnalyzeFree()}
-                  isAnalyzing={isAnalyzingAutoXml}
-                />
-              </div>
+              {/* Engine & voices lives in the slide-in drawer (header
+                  "Engine & voices" button, Ctrl+E) — nothing in this
+                  centre column, so the script is the whole home screen. */}
 
               {/* Compact Inline Find & Replace Bar */}
               {findBarOpen && editorView === "script" && (
@@ -6043,6 +6068,87 @@ export default function App() {
             : undefined
         }
         onCancelJob={activeJob ? () => void handleCancelActiveJob() : undefined}
+      />
+
+      {/* Generation progress chip — visible only while a free job is
+          running/paused/failed, so progress is never hidden while the
+          Engine drawer is closed, and never dominates when idle. */}
+      {freeJob && (isGenerating || freeJob.status === "paused" || freeJob.error) && (
+        <button
+          type="button"
+          onClick={() => {
+            setEngineDrawerTab("engine");
+            setEngineDrawerOpen(true);
+          }}
+          title="Open Engine & voices for generation progress"
+          className="fixed bottom-24 right-4 z-40 max-w-[calc(100vw-2rem)] rounded-lg border border-[#E59A3C]/50 bg-[#141822]/95 shadow-2xl px-3 py-2 text-left"
+        >
+          <span className="flex items-center gap-2 text-[11px] font-medium text-[#F4F5F7]">
+            {freeJob.status === "paused" ? <Pause className="w-3.5 h-3.5 text-[#E59A3C]" /> : <Play className="w-3.5 h-3.5 text-[#E59A3C]" />}
+            <span className="truncate">
+              Chunk {freeJob.completedChunks} of {freeJob.totalChunks} · {freeJob.percent}% ·{" "}
+              {freeJob.etaSec !== null ? `~${formatDurationSec(freeJob.etaSec)} left` : freeJob.phase}
+              {freeJob.status === "paused" ? " · Paused" : ""}
+              {freeJob.error ? " · Failed — tap to retry" : ""}
+            </span>
+          </span>
+          <span className="block mt-1.5 h-1 rounded bg-[#1E2330] overflow-hidden">
+            <span className="block h-full bg-[#E59A3C]" style={{ width: `${freeJob.percent}%` }} />
+          </span>
+        </button>
+      )}
+
+      {/* Engine & voices slide-in drawer (overlay; Esc / backdrop / X closes). */}
+      <EngineDrawer
+        open={engineDrawerOpen}
+        initialTab={engineDrawerTab}
+        onClose={() => setEngineDrawerOpen(false)}
+        script={script}
+        languageMode={languageMode}
+        activeCharacterVoice={activeCharacter.baseVoice}
+        activeCharacterName={activeCharacter.name}
+        engine={model as FreeEngineId}
+        onEngineChange={(e) => setModel(e as TtsModel)}
+        onLoadVoice={handleLoadFreeVoice}
+        voiceStatus={freeVoiceStatus}
+        voiceProgress={freeVoiceProgress}
+        voiceReady={freeVoiceReady}
+        mature={freeMature}
+        onMatureChange={setFreeMature}
+        job={freeJob}
+        isGenerating={isGenerating}
+        onGenerateFree={() => void handleGenerateFree()}
+        onPauseResume={handlePauseResumeFree}
+        onCancel={handleCancelFree}
+        onResumeSaved={() => void handleResumeFree()}
+        hasSavedChunks={freeHasSavedChunks}
+        llmStatus={freeLlmStatus}
+        llmProgress={freeLlmProgress}
+        llmReady={freeLlmReady}
+        onLoadLlm={handleLoadLocalLlm}
+        onAnalyzeFree={() => void handleAnalyzeFree()}
+        isAnalyzing={isAnalyzingAutoXml}
+        musicSfx={musicSfx}
+        onMusicSfxChange={setMusicSfx}
+        mastering={mastering}
+        hasAudio={Boolean(activeAudioItem)}
+        onOpenMastering={() => {
+          setEngineDrawerOpen(false);
+          setRightTab("mastering");
+          setRightPanelOpen(true);
+          setMobileRightOpen(true);
+        }}
+        onOpenMusicSfx={() => {
+          setEngineDrawerOpen(false);
+          setRightTab("music");
+          setRightPanelOpen(true);
+          setMobileRightOpen(true);
+        }}
+        onOpenExport={() => {
+          setEngineDrawerOpen(false);
+          setExportModalOpen(true);
+        }}
+        onQuickExport={(format) => void handleDirectDownload("voice-only", format)}
       />
 
       {/* Character Voice Designer & Age Comparison Modal */}

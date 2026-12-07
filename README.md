@@ -1,4 +1,4 @@
-# Bismoytori Voice Studio — Free Edition (v5)
+# Bismoytori Voice Studio — Free Edition (v6)
 
 A Bengali audiobook / voiceover studio that runs **fully free, on your own
 device** — no API key, no credits, no cloud calls in the default path.
