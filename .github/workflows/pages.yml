@@ -1,0 +1,56 @@
+name: Deploy to GitHub Pages
+
+# Builds the app and deploys it to GitHub Pages on every push to main.
+# The site is a project Pages site: https://<owner>.github.io/
+# Login values come from repository Secrets — NOTHING secret is in this
+# repo. Before the first deploy, add these three Secrets under
+# Settings → Secrets and variables → Actions:
+#   VITE_SUPABASE_URL       — your free Supabase project's Project URL
+#   VITE_SUPABASE_ANON_KEY  — your Supabase project's anon / public key
+#   VITE_ALLOWED_EMAIL      — the ONE email address allowed to sign in
+# Without them the build still succeeds, but the deployed site shows only
+# "Login is not set up yet." — see SUPABASE_SETUP.md.
+# Pages must be enabled once: Settings → Pages → Build and deployment →
+# Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm install --legacy-peer-deps --ignore-scripts
+      - run: npx tsc --noEmit
+      - name: Build for GitHub Pages
+        run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_ALLOWED_EMAIL: ${{ secrets.VITE_ALLOWED_EMAIL }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
