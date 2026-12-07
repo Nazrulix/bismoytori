@@ -1,0 +1,25 @@
+name: Build
+
+# Build-only: verifies the app compiles and builds on every push.
+# There is NO deploy step here on purpose — deploying is a separate,
+# deliberate action (Netlify drag-and-drop of dist/, 15 credits per
+# production deploy). Nothing in this workflow touches Netlify.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm install --legacy-peer-deps --ignore-scripts
+      - run: npx tsc --noEmit
+      - run: npm run build
