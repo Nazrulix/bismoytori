@@ -413,7 +413,9 @@ export default function App() {
     null
   );
 
-  // Script state preloaded for native Bangla "বিস্ময়তরী"
+  // Script state preloaded with Tagore's "কঙ্কাল" (SCRIPT_PRESETS[0]) —
+  // the story the original studio opened with. A returning user with a
+  // saved project gets their own saved script instead (hydrate effect).
   const [script, setScript] = useState<string>(SCRIPT_PRESETS[0].script);
   const [scriptBaseline, setScriptBaseline] = useState<string | null>(
     SCRIPT_PRESETS[0].script

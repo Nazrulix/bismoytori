@@ -17,6 +17,8 @@ import type {
   VoiceProfile,
 } from "../types/voice";
 
+import { KANKAL_SCRIPT } from "./kankal";
+
 export const AGE_MIN = 10;
 export const AGE_MAX = 85;
 export const AGE_STEP = 5;
@@ -376,6 +378,17 @@ export function isCharacterModified(char: StudioCharacter): boolean {
 }
 
 export const SCRIPT_PRESETS: ScriptPreset[] = [
+  {
+    id: "kankal-tagore",
+    label: "কঙ্কাল — রবীন্দ্রনাথ ঠাকুর",
+    script: KANKAL_SCRIPT,
+    style:
+      "Warm, poised native Bangla storytelling voice with unhurried Shuddho diction, gentle suspense, and natural warmth — Tagore's classic mystery story, as narrated by Ananya in the original studio",
+    voiceName: "Kore",
+    pronouncerAge: 28,
+    languageMode: "bangla",
+    banglaDialect: "dhaka",
+  },
   {
     id: "bismoytori-bangla",
     label: "বিস্ময়তরী",

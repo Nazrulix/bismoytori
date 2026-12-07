@@ -1,6 +1,19 @@
-# Bismoytori Voice Studio — FREE MODE (v3)
+# Bismoytori Voice Studio — FREE MODE (v5)
 
 **No API key. No credits. No cloud calls in the default path.**
+
+## What changed in v4 / v5 (2026-12-07)
+
+- **v5 — Default story restored:** Tagore's "কঙ্কাল" (Kankal) is the default
+  script again, as in the original studio — the full 2,352-word story
+  (14,400 characters, narrated by Ananya/Kore) in `src/data/kankal.ts`,
+  first in `SCRIPT_PRESETS`. A fresh user opens the studio on the full
+  story; a returning user with a saved project keeps their own script.
+  The transcript has no chapter markers, so it loads as one continuous
+  script, intro first. Only the text is in the repo — no audio render.
+- **v4 — Production home screen:** the story/script text is the main focus
+  again. The old large green-bordered Free Mode panel is gone; the free
+  engine controls live in a slim "Engine & voices" bar, closed by default.
 
 ## What changed in v3 (2026-12-07)
 

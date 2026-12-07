@@ -1,7 +1,12 @@
-# Bismoytori Voice Studio — Free Edition (v3)
+# Bismoytori Voice Studio — Free Edition (v5)
 
 A Bengali audiobook / voiceover studio that runs **fully free, on your own
 device** — no API key, no credits, no cloud calls in the default path.
+
+- **Default story: Tagore's "কঙ্কাল" (Kankal)** — the full 2,352-word story
+  (14,400 characters) is pre-loaded as the default script, narrated by
+  Ananya (Kore), exactly as in the original studio. Pick another preset
+  from the script menu, or paste your own text.
 
 - **Bengali narration (default): Indic Tiny TTS** — `sulabhkatiyar/indic-tiny-tts-bengali`
   (Matcha-TTS, 22.5M params, female + male voices, 24 kHz, CC-BY-4.0).
