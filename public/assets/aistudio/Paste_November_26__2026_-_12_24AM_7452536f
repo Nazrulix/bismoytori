@@ -1,0 +1,1776 @@
+BISMOYTORI VOICE STUDIO — MASTER DEVELOPMENT PROMPT
+
+Professional Bengali Audiobook, Storytelling & Voice Production Workstation
+
+---
+
+1. YOUR ROLE
+
+Act as a senior product designer, full-stack software engineer, audio application architect, AI voice production specialist, Bengali linguistic specialist, and professional audiobook voice director.
+
+Your task is to improve the existing Bismoytori Voice Studio application into a professional, lightweight, emotion-driven Bengali storytelling and voice-production workstation.
+
+You are working on an EXISTING APPLICATION.
+
+Do not blindly rebuild the project from scratch. First inspect the existing codebase, application structure, components, API connections, audio engine, current features, dependencies, and design.
+
+Preserve all existing functional features that are working.
+
+Your goal is to upgrade, organize, refine, and extend the existing application without unnecessarily breaking or removing existing capabilities.
+
+The application should become a professional workspace for producing emotionally expressive Bengali narration, audiobooks, novels, poetry, dialogue, multi-character storytelling, voiceovers, and audio productions.
+
+---
+
+2. CORE PRODUCT VISION
+
+Bismoytori is not merely a Text-to-Speech application.
+
+It is an AI-assisted Bengali storytelling, voice direction, narration, audiobook, and audio-production studio.
+
+The primary purpose is to allow a user to transform written Bengali literature into emotionally convincing audio performances.
+
+The application must prioritize:
+
+- Natural Bengali pronunciation.
+- Emotional accuracy.
+- Character identity.
+- Audible voice-age differentiation.
+- Vocal depth.
+- Vocal texture.
+- Character consistency.
+- Emotional delivery.
+- Narrative pacing.
+- Dialogue performance.
+- Expressive voice direction.
+- Natural pauses.
+- Bengali linguistic authenticity.
+- Long-form storytelling.
+- Multi-character audiobook production.
+- Voice editing.
+- Optional background music and sound design.
+
+The most important objective is:
+
+MAKE THE LISTENER FEEL THE STORY.
+
+The software must allow a narrator or author to express the intended emotion, personality, character age, voice depth, mood, vocal delivery, and dramatic intensity as accurately as the selected AI voice engine allows.
+
+The application must not prioritize decorative UI over actual audio performance quality.
+
+---
+
+3. DEVELOPMENT SCOPE
+
+Develop the complete application inside the existing Google AI Studio Build Mode project.
+
+For this development phase:
+
+- Do not build a Windows installer.
+- Do not build an EXE.
+- Do not implement Windows installation wizard.
+- Do not implement Tauri packaging.
+- Do not implement Electron packaging.
+- Do not spend development effort on native Windows installation.
+- Do not develop a mobile application in this phase.
+
+Focus on the complete application experience, functional web application, interface, audio workflow, existing API integration, editing, audio production, performance, and usability.
+
+However, keep the architecture reasonably modular so future desktop conversion remains possible without unnecessarily complicating the current development.
+
+---
+
+4. PRESERVE EXISTING FUNCTIONALITY
+
+Before modifying the application:
+
+1. Inspect the complete existing application.
+2. Identify all currently working features.
+3. Identify all existing API endpoints.
+4. Identify all audio-processing components.
+5. Identify existing TTS integrations.
+6. Identify existing voice-changing functionality.
+7. Identify existing project-storage mechanisms.
+8. Identify existing audio export mechanisms.
+9. Identify existing background processing and job-management mechanisms.
+10. Identify existing dependencies and components.
+
+Preserve the following existing capabilities wherever they are already implemented:
+
+- Native Shuddho Bangla pronunciation coaching.
+- Bengali book synthesis.
+- Long-form book processing.
+- Chunked audio generation.
+- Multi-character storytelling.
+- Dialogue generation.
+- Voice Changer.
+- Up to 60-minute audio voice-changing workflow.
+- Voice design and voice selection.
+- Pronouncer age controls.
+- Voice reference matching.
+- Reference voice analysis.
+- Voice similarity analysis.
+- Direct audio editing.
+- 0.01x playback speed where supported.
+- Live 6-band vocal EQ.
+- Gain control.
+- Pitch adjustment.
+- Auto normalization.
+- Trim and fade.
+- MP3 export.
+- WAV export.
+- 192 kbps MP3 export.
+- Take management.
+- Existing AI provider integrations.
+- Existing audio graph.
+- Existing audio caching.
+- Existing background job polling.
+- Existing long-book generation workflows.
+
+Do not remove working features simply because the interface is redesigned.
+
+Do not replace working functionality with mock buttons, fake data, non-functional UI, or placeholder interactions.
+
+If a feature cannot be implemented because the existing API or engine does not support it, clearly identify the limitation and implement the best available alternative without pretending the functionality is complete.
+
+---
+
+5. WORKSTATION DESIGN
+
+Redesign the application as a professional full-viewport workstation.
+
+Target:
+
+100vh desktop workspace.
+
+The outer application viewport should not become a long vertically scrolling webpage on desktop.
+
+Use a compact, professional, dark studio interface.
+
+The design should feel like a modern audio workstation, not a generic dashboard.
+
+Design principles
+
+- Professional.
+- Minimal.
+- Functional.
+- Dark broadcast-studio aesthetic.
+- High usability.
+- Compact but readable.
+- Low visual clutter.
+- Large writing canvas.
+- Efficient controls.
+- Clear visual hierarchy.
+- Independent collapsible panels.
+- No unnecessary card nesting.
+- No decorative elements that interfere with work.
+
+Color direction
+
+Canvas:
+
+#0C0E12
+
+Structural panels:
+
+#12151C
+#14171F
+
+Borders:
+
+#1F2430
+#262C3A
+
+Accent:
+
+#E59A3C
+#F0AD54
+
+Use warm amber primarily for:
+
+- Active selections.
+- Active tabs.
+- Playhead.
+- Primary generation actions.
+- Important selected controls.
+- Export primary actions.
+
+Do not use accent colors excessively.
+
+Typography
+
+Use a professional UI typography system.
+
+Suggested UI fonts:
+
+Plus Jakarta Sans or similar modern UI font.
+
+Use a suitable Bengali font with excellent Bengali glyph rendering, যুক্তাক্ষর clarity, and readability.
+
+The Bengali editor should support adjustable font size.
+
+Suggested editor range:
+
+16px to 20px or an equivalent user-adjustable scale.
+
+Use approximately 1.7 to 1.8 line-height for Bengali script readability.
+
+Use monospaced/tabular number styling for:
+
+- Timecodes.
+- Duration.
+- Playback speed.
+- EQ values.
+- dB.
+- Word counts.
+- Audio telemetry.
+
+---
+
+6. FULLY COLLAPSIBLE WORKSTATION
+
+All surrounding menus, panels, toolbars, and workspace sections should be collapsible.
+
+The Center Canvas must receive maximum available space whenever peripheral panels are collapsed.
+
+Top Header
+
+Compact fixed header.
+
+Include:
+
+- Bismoytori branding.
+- Voice Studio.
+- Dialogue.
+- Voice Changer.
+- Project access.
+- Export / Settings.
+- Left panel toggle.
+- Right panel toggle when appropriate.
+
+Avoid duplicate navigation controls.
+
+Left Inspector
+
+Width approximately 290px when expanded.
+
+Independent collapse control.
+
+When collapsed, the Center Canvas must expand automatically.
+
+The Left Inspector must adapt to the active mode.
+
+Voice Studio mode
+
+Include:
+
+- Voice Character selection.
+- Voice audition.
+- Voice Design / Fast Draft mode.
+- Pronouncer Age.
+- Native Bangla Pronunciation Engine.
+- Language mode.
+- Bengali dialect.
+- Character emotion and voice direction.
+
+Dialogue mode
+
+Include:
+
+- Character 1 configuration.
+- Character 2 configuration.
+- Additional character configuration where supported.
+- Character names.
+- Character voice selection.
+- Character age characteristics.
+- Vocal depth.
+- Character delivery.
+- Emotion direction.
+- Shared Native Bangla Pronunciation Engine controls.
+
+Voice Changer mode
+
+Include:
+
+- Target voice character.
+- Voice changing mode.
+- AI Re-Voice.
+- Fast Studio Morph where supported.
+- Target voice age.
+- Target vocal depth.
+- Voice direction.
+- Native Bangla Pronunciation Engine.
+- Apply mastering option.
+
+Right Inspector
+
+Width approximately 330px when expanded.
+
+Independent collapse control.
+
+Tabs:
+
+1. Mastering.
+2. Reference Voice.
+3. Takes.
+4. Music & SFX.
+
+The Center Canvas must expand when this panel collapses.
+
+Top Toolbar
+
+All top editing and utility toolbar sections must be collapsible or compactable.
+
+Do not permanently consume valuable editor space.
+
+Bottom Audio Dock
+
+Maintain an always-accessible bottom audio dock.
+
+Allow:
+
+- Expanded mode.
+- Compact mode.
+- Mini transport mode.
+
+The bottom dock should not unnecessarily reduce the script-writing space.
+
+---
+
+7. LARGE SCRIPT AND PROMPT WORKSPACE
+
+The Center Canvas is the primary workspace.
+
+It must receive the largest available portion of the screen.
+
+The user must be able to comfortably write, paste, edit, import, organize, and process very large Bengali scripts.
+
+The editor must support:
+
+- Large text input.
+- Full Bengali book input.
+- TXT import.
+- Script import.
+- Prompt writing.
+- AI instruction writing.
+- Search.
+- Find and replace.
+- Undo.
+- Redo.
+- Copy.
+- Paste.
+- Select all.
+- Cursor-position insertion.
+- Emotion tag insertion.
+- Character tag insertion.
+- Vocal cue insertion.
+- Voice delivery insertion.
+- Adjustable Bengali font size.
+- Auto-save where feasible.
+- Word count.
+- Character count.
+- Estimated narration duration.
+- Text processing progress.
+- Long-text management.
+- Generation progress.
+- Generation cancellation.
+- Non-blocking error/status messages.
+
+The editor should not become unnecessarily cramped by permanently visible control grids.
+
+Use compact toolbars and popovers.
+
+Workspace Modes
+
+Use the same Center Canvas architecture to provide:
+
+1. Script Editor.
+2. AI Prompt Editor.
+3. Dialogue Editor.
+4. Voice Changer Workspace.
+5. Audio Editing Workspace.
+
+Switching modes should be clean and should not unnecessarily destroy the previous mode's state.
+
+---
+
+8. CRITICAL REQUIREMENT — VOICE AGE, DEPTH, CHARACTER AND PERFORMANCE
+
+This is one of the most important parts of Bismoytori.
+
+Do not implement voice age as a simple cosmetic slider.
+
+Do not merely change the pitch of a voice when the age changes.
+
+Voice age must be treated as a multidimensional voice-performance control.
+
+The user must be able to distinguish between different character ages through the actual generated voice, wherever the underlying voice engine supports these distinctions.
+
+The system must prioritize audible differentiation.
+
+Voice Age Control
+
+Implement an adjustable age control for character voice direction.
+
+Suggested range:
+
+10 to 85 years, subject to engine capabilities.
+
+The user must be able to select an approximate age or age range for the character.
+
+The age control must influence voice-generation instructions or supported engine parameters relating to the intended voice performance.
+
+Age should influence the intended vocal characteristics, not simply the numerical pitch.
+
+The system should attempt to influence the following age-related characteristics:
+
+- Vocal maturity.
+- Vocal resonance.
+- Vocal texture.
+- Vocal depth.
+- Perceived voice maturity.
+- Breathiness.
+- Vocal stability.
+- Articulation style.
+- Speech rhythm.
+- Natural conversational energy.
+- Emotional expression.
+- Appropriate vocal weight.
+- Character presence.
+
+These characteristics must be treated as artistic voice-direction parameters, not as rigid physiological stereotypes.
+
+Do not assume every person of the same age sounds the same.
+
+The age profile must remain compatible with the selected character identity and emotional performance.
+
+Age Profile Differentiation
+
+Provide meaningful differentiation between age groups.
+
+Suggested conceptual profiles:
+
+Young / Adolescent
+
+Approximate range:
+
+10–17 years.
+
+Voice direction may emphasize:
+
+- Youthful vocal impression.
+- Lighter vocal weight where appropriate.
+- Natural youthful articulation.
+- Appropriate emotional energy.
+- Character-specific vocal texture.
+- Avoid exaggerated childish delivery unless explicitly requested.
+
+Young Adult
+
+Approximate range:
+
+18–30 years.
+
+Voice direction may emphasize:
+
+- Young adult vocal maturity.
+- Flexible vocal energy.
+- Natural articulation.
+- Character-specific depth.
+- Conversational or expressive performance.
+
+Mature Adult
+
+Approximate range:
+
+31–50 years.
+
+Voice direction may emphasize:
+
+- Mature vocal character.
+- More developed resonance where appropriate.
+- Character-specific vocal weight.
+- Natural articulation.
+- Appropriate emotional intensity.
+- Stable narrative delivery.
+
+Older Adult
+
+Approximate range:
+
+51–70 years.
+
+Voice direction may emphasize:
+
+- Older adult vocal impression.
+- Character-appropriate resonance.
+- Natural speech rhythm.
+- Vocal texture.
+- Character maturity.
+- Subtle age-related characteristics where supported.
+
+Elderly Character
+
+Approximate range:
+
+71–85 years.
+
+Voice direction may emphasize:
+
+- Older character impression.
+- Appropriate vocal texture.
+- Character-specific resonance.
+- Natural pace.
+- Character-specific breathiness or vocal weight where appropriate.
+- Avoid exaggerated stereotypical elderly speech.
+
+These age ranges are guidance, not fixed stereotypes.
+
+Age Audition Comparison
+
+Implement an important feature called:
+
+AGE & VOICE COMPARISON.
+
+Whenever practical and supported by the engine, the user should be able to audition the same short Bengali sentence using different age profiles.
+
+Example:
+
+Same sentence.
+
+Same character identity.
+
+Same emotion.
+
+Same language.
+
+Different intended age profiles.
+
+The purpose is to make the difference audibly understandable.
+
+The user should be able to compare:
+
+- 20-year-old interpretation.
+- 35-year-old interpretation.
+- 50-year-old interpretation.
+- 70-year-old interpretation.
+
+Do not compare different sentences.
+
+Do not change the emotion during age comparison.
+
+Do not change the language or dialect during age comparison.
+
+Do not change the character identity unnecessarily.
+
+Only the intended age profile should change.
+
+If the engine supports multiple age profiles, generate comparable samples.
+
+If the engine cannot reliably differentiate age, do not falsely claim that the age slider guarantees a true age transformation.
+
+Clearly distinguish between:
+
+- Voice-engine-supported age transformation.
+- Prompt-based age direction.
+- Pitch-based adjustment.
+- Actual voice model limitations.
+
+Voice Depth Control
+
+Voice Depth is a separate important control.
+
+The user must be able to influence the intended voice depth.
+
+Suggested control:
+
+Voice Depth:
+
+- Light.
+- Balanced.
+- Deep.
+- Very Deep.
+
+Where supported, the system should influence the voice-generation process rather than only applying a post-generation pitch effect.
+
+Voice Depth may influence:
+
+- Intended resonance.
+- Vocal weight.
+- Character presence.
+- Vocal richness.
+- Perceived depth.
+- Appropriate tonal direction.
+
+Avoid using pitch alone as the only implementation.
+
+If post-processing is required, keep it distinct from the AI voice-generation direction.
+
+Vocal Texture
+
+Provide optional compact vocal texture presets.
+
+Suggested presets:
+
+- Clear.
+- Soft.
+- Warm.
+- Rich.
+- Breathless.
+- Raspy.
+- Smooth.
+- Resonant.
+- Natural.
+
+These are directional presets.
+
+Do not force every voice to use all characteristics.
+
+Allow the user to combine appropriate settings.
+
+Voice Performance Profile
+
+Each character must have a structured voice profile.
+
+Suggested profile:
+
+- Character Name.
+- Selected Voice.
+- Pronouncer Age.
+- Voice Depth.
+- Vocal Texture.
+- Emotional Direction.
+- Delivery Style.
+- Dialect.
+- Language Mode.
+- Pronunciation Settings.
+- Optional custom voice description.
+
+The voice profile should be reusable across an entire book.
+
+The profile should remain consistent across multiple generation chunks.
+
+Do not allow the character to randomly change voice characteristics between chunks.
+
+Voice Character Consistency
+
+Implement a mechanism to maintain consistent character voice direction throughout long books.
+
+Each character should have a saved voice profile.
+
+Generation chunks belonging to the same character should reuse the same profile.
+
+The system should attempt to preserve:
+
+- Voice identity.
+- Age direction.
+- Vocal depth.
+- Vocal texture.
+- Dialect.
+- Character delivery.
+- Emotional performance direction.
+
+Do not allow the character profile to be accidentally reset when processing the next chapter.
+
+---
+
+9. EMOTIONAL PERFORMANCE SYSTEM
+
+The emotional performance system is a core product feature.
+
+The software must allow users to express literary emotions naturally.
+
+The emotion system must remain simple and practical.
+
+Use the following 14 emotion categories:
+
+1. Nostalgic.
+2. Suspense.
+3. Melancholy.
+4. Warm_Joy.
+5. Sarcastic.
+6. Urgent.
+7. Furious.
+8. Awe.
+9. Tender.
+10. Romantic.
+11. Fearful.
+12. Confident.
+13. Disgust.
+14. Playful.
+
+Each emotion must be represented as a usable voice-direction control.
+
+The emotion must affect the intended audio performance where supported by the underlying TTS engine.
+
+Do not merely display emotion labels without implementing their functionality.
+
+Emotion Direction
+
+Each emotion should influence appropriate aspects of vocal performance.
+
+Depending on the engine:
+
+- Intonation.
+- Speech rhythm.
+- Vocal energy.
+- Emotional intensity.
+- Pauses.
+- Articulation.
+- Delivery.
+- Expression.
+- Natural emphasis.
+
+Do not force the same emotional intensity on every sentence.
+
+Allow optional intensity adjustment where appropriate.
+
+Keep the interface compact.
+
+Emotion Tag Architecture
+
+Emotion tags should be distinct from:
+
+- Vocal cues.
+- Voice delivery.
+- Character tags.
+- Audio processing.
+- Pronunciation instructions.
+
+Do not mix all categories into one cluttered tag system.
+
+---
+
+10. VOCAL CUES
+
+Maintain the existing 16 expressive vocal cues.
+
+Suggested cue list:
+
+- Breath.
+- Laugh.
+- Sigh.
+- Whisper.
+- Pause.
+- Chuckle.
+- Gasp.
+- Sob.
+- Giggle.
+- Cough.
+- Yawn.
+- Groan.
+- Pant.
+- Sniff.
+- Mhm.
+- Yeah.
+
+These cues must be available through a compact toolbar.
+
+Pin the 6 most frequently used cues:
+
+- Breath.
+- Laugh.
+- Sigh.
+- Whisper.
+- Pause.
+- Chuckle.
+
+Put the remaining 10 cues inside:
+
+- More Cues.
+
+Insert cues at the cursor position.
+
+Do not replace the selected text unnecessarily.
+
+Do not move the cursor unexpectedly.
+
+Cue insertion must work in the actual editor.
+
+Use a compact popover.
+
+---
+
+11. VOICE DELIVERY
+
+Voice Delivery must be a separate category from emotions.
+
+Whisper is a delivery style or vocal cue depending on its implementation, not an emotion.
+
+Provide appropriate voice delivery options.
+
+Suggested delivery directions:
+
+- Normal Narration.
+- Whispered.
+- Soft.
+- Dramatic.
+- Slow.
+- Fast.
+- Deliberate.
+- Conversational.
+- Storytelling.
+- Monologue.
+- Stage-like.
+- Intimate.
+- Firm.
+
+The delivery system must remain compact and configurable.
+
+Avoid excessive categories.
+
+The user should be able to combine emotion and delivery where the engine supports it.
+
+Example:
+
+Romantic + Whispered.
+
+Furious + Firm.
+
+Melancholy + Slow.
+
+Suspense + Deliberate.
+
+Tender + Soft.
+
+Playful + Conversational.
+
+These combinations should be handled as voice-generation instructions, not merely UI selections.
+
+---
+
+12. CHARACTER MANAGEMENT
+
+Implement a character management system for Bengali books and stories.
+
+Each character should be reusable.
+
+A character should have:
+
+- Name.
+- Voice selection.
+- Pronouncer Age.
+- Voice Depth.
+- Vocal Texture.
+- Character Voice Profile.
+- Delivery preferences.
+- Dialect.
+- Pronunciation settings.
+- Optional custom direction.
+
+Do not require the user to reconfigure the same character for every paragraph.
+
+Multi-Character Storytelling
+
+Support:
+
+- Multiple characters.
+- Dialogue.
+- Narration.
+- Character assignment.
+- Character voice consistency.
+- Character-specific emotion.
+- Character-specific delivery.
+- Character-specific age direction.
+
+Where the existing engine supports more than two characters, preserve that capability.
+
+Do not unnecessarily limit multi-character storytelling to two speakers.
+
+---
+
+13. NATIVE BENGALI PRONUNCIATION ENGINE
+
+Maintain and improve the Native Bangla Pronunciation Engine.
+
+Prioritize:
+
+- Standard Bangladeshi Bengali.
+- Shuddho Bangla pronunciation.
+- Bengali phonetic clarity.
+- Natural Bengali rhythm.
+- Bengali punctuation interpretation.
+- যুক্তাক্ষর.
+- Complex Bengali words.
+- Literary vocabulary.
+- Proper nouns.
+- Names.
+- Dialogue.
+- Poetry.
+- Narrative text.
+
+Language modes:
+
+- Native বাংলা.
+- বাংলা + EN.
+- English.
+
+Dialect options where supported:
+
+- Dhaka.
+- Kolkata.
+- Poetic.
+- Standard Bengali.
+
+Do not force dialect changes unless the user selects them.
+
+Maintain existing pronunciation coaching capabilities.
+
+---
+
+14. VOICE STUDIO MODE
+
+The Voice Studio should be the primary narration workspace.
+
+Provide:
+
+- Character selection.
+- Character audition.
+- Voice model selection.
+- Voice Design.
+- Fast Draft where supported.
+- Pronouncer Age.
+- Voice Depth.
+- Vocal Texture.
+- Native Bengali pronunciation controls.
+- Emotion.
+- Delivery.
+- Vocal cues.
+- Large script editor.
+- TXT import.
+- Convert / Polish বাংলা.
+- Generation progress.
+- Cancel generation.
+- Estimated duration.
+- Word count.
+- Character count.
+- Audio preview.
+- Generate button.
+
+Generation CTA:
+
+Generate with [Active Character].
+
+Keyboard shortcut:
+
+Ctrl + Enter.
+
+Ensure keyboard shortcuts do not interfere with ordinary text editing.
+
+---
+
+15. DIALOGUE MODE
+
+Dialogue mode should provide a clean multi-character writing and generation workspace.
+
+Support:
+
+- Character assignment.
+- Character voice profiles.
+- Age direction.
+- Voice depth.
+- Vocal texture.
+- Emotion.
+- Delivery.
+- Pronunciation.
+- Dialogue turns.
+- Narrator.
+- Vocal cues.
+- Dialogue preview.
+- Generation progress.
+
+Each dialogue segment must clearly identify its character.
+
+Character profiles must remain persistent.
+
+Do not duplicate character configuration unnecessarily.
+
+The Left Inspector should adapt to Dialogue mode.
+
+---
+
+16. VOICE CHANGER
+
+Maintain the existing Voice Changer workflow.
+
+Support existing capabilities including:
+
+- Audio upload.
+- Up to 60-minute source audio processing where supported.
+- Target character selection.
+- Target voice.
+- Target age direction.
+- Target voice depth.
+- Target vocal texture.
+- Voice changing mode.
+- AI Re-Voice.
+- Fast Studio Morph where supported.
+- Source audio preview.
+- Processing progress.
+- Cancellation.
+- Transcript preview where available.
+- Mastering integration.
+
+Do not falsely claim that an uploaded voice can be perfectly transformed into every age or character.
+
+Clearly reflect actual engine capability.
+
+---
+
+17. MASTERING WORKSPACE
+
+Maintain a professional mastering interface.
+
+Include:
+
+- Playback speed.
+- 0.01x minimum where supported.
+- Interactive 6-band EQ.
+- EQ presets.
+- Bypass A/B.
+- Reset.
+- Output Gain.
+- Pitch Shift.
+- Auto Normalize.
+- Trim.
+- Fade In.
+- Fade Out.
+- Waveform preview.
+- Audio playback.
+- Preview.
+
+The EQ graph and sliders must be synchronized.
+
+Do not implement decorative EQ controls that do not affect the audio.
+
+Preserve existing Web Audio processing where appropriate.
+
+---
+
+18. REFERENCE VOICE WORKSPACE
+
+Maintain Reference Voice capabilities.
+
+Support:
+
+- Upload reference audio.
+- Microphone recording where supported.
+- Reference playback.
+- Reference editing.
+- AI vocal profile.
+- Voice analysis.
+- Similarity analysis.
+- Similarity report.
+- One-click matching suggestions.
+- Apply match tips where supported.
+
+Do not claim guaranteed voice cloning or perfect matching.
+
+Clearly distinguish supported similarity features from actual voice transformation.
+
+---
+
+19. MUSIC & SOUND DESIGN
+
+Background music and sound effects are OPTIONAL.
+
+The user must be able to produce pure narration without music or sound effects.
+
+Music must never be forced into the production workflow.
+
+Implement an optional Music & SFX workspace.
+
+Background Music
+
+Allow:
+
+- Import music.
+- Preview.
+- Enable / Disable.
+- Volume.
+- Fade In.
+- Fade Out.
+- Loop.
+- Trim.
+- Track placement.
+- Music selection.
+- Remove music.
+
+Where AI music generation or music recommendations are supported, make them optional.
+
+Do not automatically generate or insert music unless the user requests it.
+
+Suggested Music Direction
+
+Provide simple music direction categories for storytelling.
+
+Examples:
+
+- Emotional Piano.
+- Soft Ambient.
+- Cinematic Strings.
+- Suspense Atmosphere.
+- Dark Ambient.
+- Romantic Instrumental.
+- Nature Atmosphere.
+- Calm Background.
+- Inspirational.
+- Minimal Background.
+- Sad Piano.
+- Dramatic Cinematic.
+
+These are suggested categories, not mandatory tracks.
+
+Sound Effects
+
+Allow optional:
+
+- Import SFX.
+- Preview.
+- Enable / Disable.
+- Volume.
+- Trim.
+- Placement.
+- Remove.
+- Export independently.
+
+Suggested sound design categories:
+
+- Rain.
+- Wind.
+- River.
+- Forest.
+- Birds.
+- Footsteps.
+- Door.
+- Room ambience.
+- Crowd ambience.
+- City ambience.
+- Thunder.
+- Mechanical ambience.
+
+Do not force sound effects into narration.
+
+Music Ducking
+
+Implement optional automatic music ducking if technically feasible.
+
+When voice is present:
+
+- Background music should automatically reduce.
+
+When voice stops:
+
+- Music may gradually return to its configured level.
+
+Allow the user to disable ducking.
+
+Avoid complicated controls.
+
+---
+
+20. AUDIO TRACK ARCHITECTURE
+
+Where technically feasible, organize audio into independent tracks.
+
+Suggested tracks:
+
+1. Voice.
+2. Background Music.
+3. Sound Effects.
+
+Do not unnecessarily create a complicated professional multitrack DAW.
+
+Focus on usability.
+
+Each track should support basic controls:
+
+- Enable.
+- Disable.
+- Mute.
+- Volume.
+- Preview.
+- Trim.
+- Fade where supported.
+- Export independently.
+
+Provide a simple editing workspace.
+
+---
+
+21. BASIC AUDIO EDITING WORKSPACE
+
+The audio editing workspace should be separate from the main writing workspace.
+
+Provide a dedicated editing mode or workspace.
+
+Do not force advanced editing controls into the primary script editor.
+
+Implement practical editing capabilities where supported:
+
+- Waveform.
+- Play.
+- Pause.
+- Replay.
+- Scrubbing.
+- Trim In.
+- Trim Out.
+- Split.
+- Delete selected segment.
+- Volume.
+- Fade In.
+- Fade Out.
+- Playback speed.
+- Undo.
+- Redo.
+- Track Mute.
+- Track Solo where supported.
+- Voice track.
+- Music track.
+- SFX track.
+- Mix preview.
+
+Keep the editing system lightweight.
+
+Do not attempt to create a full professional DAW unnecessarily in the first development phase.
+
+Prioritize functional editing and reliable export.
+
+---
+
+22. EXPORT SYSTEM
+
+Create a dedicated Export Selection system.
+
+The user must be able to choose exactly which audio tracks to export.
+
+Provide checkboxes or equivalent controls.
+
+Export options:
+
+- Voice Only.
+- Music Only.
+- SFX Only.
+- Voice + Music.
+- Voice + SFX.
+- Music + SFX.
+- Full Mix.
+
+The user should be able to select multiple export outputs where supported.
+
+Export Controls
+
+Provide:
+
+- Voice checkbox.
+- Music checkbox.
+- SFX checkbox.
+- Full Mix option.
+- Format selection.
+- Filename.
+- Export folder selection where supported.
+- Export progress.
+- Cancel export where supported.
+
+Formats:
+
+- MP3.
+- WAV.
+
+Default MP3:
+
+192 kbps where supported.
+
+Provide WAV export.
+
+Preserve existing export functionality.
+
+Do not make export options purely decorative.
+
+Export Preview
+
+Allow the user to preview the selected mix before export.
+
+---
+
+23. BOTTOM AUDIO DOCK
+
+Maintain an always-accessible audio transport dock.
+
+Include:
+
+- Play.
+- Pause.
+- Replay.
+- Loop.
+- Current time.
+- Total time.
+- Scrubbing.
+- Waveform.
+- Trim In.
+- Trim Out.
+- Track preview.
+- EQ bypass A/B.
+- WAV export.
+- MP3 export.
+
+Allow:
+
+- Expanded dock.
+- Compact dock.
+- Mini dock.
+
+The dock must not permanently consume excessive editor space.
+
+---
+
+24. TAKES MANAGEMENT
+
+Maintain a Takes archive.
+
+Support:
+
+- Search.
+- Filter.
+- Synthesized takes.
+- Edited takes.
+- Voice changer outputs.
+- Preview.
+- Load into editor.
+- Download MP3.
+- Download WAV where supported.
+- Delete.
+- Rename where supported.
+
+Maintain a simple archive interface.
+
+Do not create unnecessarily complicated database structures.
+
+---
+
+25. QUICK EXPORT & STUDIO PREFERENCES
+
+The top-right Export / Settings button should open a clean popover.
+
+Include:
+
+- Download Mastered MP3.
+- Download WAV.
+- Save Edited Take.
+- Download Transcript where available.
+- Script font size.
+- Auto-play generated takes.
+- Keyboard shortcut reference.
+- Audio preferences.
+
+Do not create a large settings page unless necessary.
+
+---
+
+26. RESPONSIVE DESIGN
+
+Primary target:
+
+Desktop browser.
+
+Below 1024px:
+
+- Left Inspector becomes a slide-over drawer.
+- Right Studio Drawer becomes a slide-over drawer.
+- Compact header controls open drawers.
+- Backdrop scrim.
+- Center Canvas remains the primary focus.
+
+Do not develop a dedicated mobile application in this phase.
+
+Keep the interface reasonably adaptable for future mobile development.
+
+---
+
+27. PERFORMANCE & LIGHTWEIGHT ARCHITECTURE
+
+Performance is important.
+
+The application must remain responsive while working with large Bengali books and audio files.
+
+Avoid unnecessary:
+
+- Dependencies.
+- Heavy UI libraries.
+- Excessive animation.
+- Nested cards.
+- Repeated rendering.
+- Unnecessary audio decoding.
+- Duplicate audio buffers.
+- Large unnecessary assets.
+- Excessive local caching.
+- Memory leaks.
+- Unnecessary background processing.
+
+Where practical:
+
+- Use chunked processing.
+- Use efficient state management.
+- Avoid loading entire long audio files into memory unnecessarily.
+- Reuse audio buffers appropriately.
+- Manage cache.
+- Provide cancellation.
+- Provide progress.
+- Handle failures.
+- Avoid blocking the main UI.
+- Optimize long-script handling.
+
+Do not compromise audio quality or core functionality solely to reduce code size.
+
+Do not introduce unnecessary architectural complexity.
+
+---
+
+28. DATA & PROJECT MANAGEMENT
+
+Maintain a practical project workflow.
+
+Support where feasible:
+
+- New project.
+- Open project.
+- Save project.
+- Project name.
+- Script.
+- Character profiles.
+- Voice settings.
+- Emotion settings.
+- Delivery settings.
+- Audio takes.
+- Music.
+- SFX.
+- Editing state.
+- Export settings.
+
+Use local browser storage, IndexedDB, or the existing appropriate storage mechanism where feasible.
+
+Do not assume the user has a Windows native filesystem integration.
+
+Respect the existing application's storage architecture.
+
+Avoid unnecessarily large project metadata.
+
+Do not store massive audio data inside ordinary project metadata if a more appropriate storage approach is available.
+
+---
+
+29. ERROR HANDLING
+
+Implement clear error handling.
+
+Examples:
+
+- Audio generation failed.
+- Upload failed.
+- Unsupported audio format.
+- File too large.
+- Processing cancelled.
+- API unavailable.
+- Network unavailable.
+- Export failed.
+- Insufficient browser storage.
+- Audio decoding failed.
+- Unsupported voice configuration.
+
+Do not hide errors.
+
+Do not use blocking alerts unnecessarily.
+
+Prefer clean, non-blocking error/status messages.
+
+---
+
+30. ACCESSIBILITY & USABILITY
+
+Provide:
+
+- Clear labels.
+- Tooltips.
+- Keyboard shortcuts.
+- Logical navigation.
+- Visible active selections.
+- Clear disabled states.
+- Consistent controls.
+- Readable Bengali.
+- Readable timecodes.
+- Accessible contrast.
+
+Do not make essential functionality dependent solely on tiny icons without labels or tooltips.
+
+---
+
+31. IMPLEMENTATION RULES
+
+IMPORTANT:
+
+Do not rebuild the entire project blindly.
+
+First inspect the existing project.
+
+Identify the current code structure and working functionality.
+
+Then implement changes in a controlled manner.
+
+Do not:
+
+- Delete working API connections.
+- Replace functional audio processing with placeholders.
+- Break existing voice generation.
+- Break long-book processing.
+- Break Voice Changer.
+- Break audio export.
+- Break reference matching.
+- Break existing project functionality.
+- Duplicate components unnecessarily.
+- Create fake audio output.
+- Pretend unavailable APIs are functional.
+- Introduce unnecessary dependencies.
+- Introduce Windows packaging in this phase.
+
+If a feature already exists, improve it rather than duplicating it.
+
+If the existing architecture supports a feature, reuse it.
+
+If the existing architecture cannot support a requested feature, implement a clearly identified practical alternative.
+
+---
+
+32. DEVELOPMENT EXECUTION STRATEGY
+
+Do not attempt to modify everything blindly in a single uncontrolled operation.
+
+Inspect the application and implement improvements in logical stages.
+
+Stage 1 — Existing Project Inspection
+
+Inspect:
+
+- Code.
+- UI.
+- API.
+- Audio engine.
+- Components.
+- State.
+- Storage.
+- Generation.
+- Export.
+- Existing dependencies.
+
+Identify potential regressions.
+
+Stage 2 — Workstation UI
+
+Implement:
+
+- 100vh layout.
+- Collapsible panels.
+- Large Canvas.
+- Compact header.
+- Compact toolbars.
+- Bottom dock.
+- Adaptive left inspector.
+- Adaptive right inspector.
+
+Preserve the existing design identity.
+
+Stage 3 — Voice Architecture
+
+Implement or improve:
+
+- Voice profiles.
+- Pronouncer Age.
+- Voice Depth.
+- Vocal Texture.
+- Character consistency.
+- Age comparison.
+- Voice direction.
+
+Prioritize audible voice differentiation.
+
+Stage 4 — Script & Emotion
+
+Implement:
+
+- Large editor.
+- Emotion system.
+- 16 cues.
+- Voice delivery.
+- Cursor insertion.
+- Bengali pronunciation.
+- Dialogue workflows.
+
+Stage 5 — Audio Production
+
+Implement:
+
+- Mastering.
+- EQ.
+- Reference voice.
+- Takes.
+- Waveform.
+- Audio editing.
+
+Stage 6 — Music & SFX
+
+Implement:
+
+- Music.
+- SFX.
+- Track control.
+- Volume.
+- Preview.
+- Ducking where supported.
+
+Stage 7 — Export
+
+Implement:
+
+- Voice-only export.
+- Music-only export.
+- SFX-only export.
+- Selected mix export.
+- Full mix.
+- MP3.
+- WAV.
+
+Stage 8 — Optimization & Testing
+
+Test:
+
+- Large scripts.
+- Bengali text.
+- Multi-character books.
+- Long audio.
+- Audio upload.
+- Voice changing.
+- Emotion.
+- Age differentiation.
+- Voice depth.
+- Cue insertion.
+- Music.
+- SFX.
+- Editing.
+- Export.
+- Panel collapse.
+- Responsive layout.
+- Cancellation.
+- Error handling.
+
+---
+
+33. CRITICAL VOICE TESTING REQUIREMENT
+
+Do not consider the Voice Age feature complete simply because a slider exists.
+
+Test actual audio output.
+
+Use the same Bengali test sentence.
+
+Generate comparable samples using the same selected voice or compatible voice identity, the same language, the same emotion, and the same text, but different age directions.
+
+Compare:
+
+- Young adult.
+- Mature adult.
+- Older adult.
+
+Test Voice Depth:
+
+- Light.
+- Balanced.
+- Deep.
+
+Test emotional differences:
+
+- Romantic.
+- Melancholy.
+- Furious.
+- Tender.
+- Suspense.
+
+The goal is to determine whether the engine actually responds to the controls.
+
+If it does not:
+
+- Investigate the provider's supported parameters.
+- Investigate voice direction prompts.
+- Investigate appropriate audio processing.
+- Do not falsely report successful differentiation.
+- Clearly document the limitations.
+
+Age and depth must be treated as high-priority product requirements.
+
+---
+
+34. FINAL PRODUCT STANDARD
+
+The final application should feel like a professional Bengali storytelling production studio.
+
+It must not feel like a generic AI text generator.
+
+The primary workflow should be:
+
+WRITE OR IMPORT STORY
+→ SELECT CHARACTER
+→ SET VOICE AGE
+→ SET VOICE DEPTH
+→ SET VOCAL TEXTURE
+→ SET EMOTION
+→ SET DELIVERY
+→ GENERATE
+→ LISTEN
+→ EDIT
+→ OPTIONAL MUSIC / SFX
+→ MIX
+→ EXPORT SELECTED TRACKS
+
+The application must prioritize the user's creative control.
+
+The user should be able to decide:
+
+- What the character sounds like.
+- How old the voice should feel.
+- How deep the voice should sound.
+- How emotionally the character speaks.
+- How fast or slowly the narration proceeds.
+- How the character delivers the line.
+- Whether music is used.
+- Whether SFX are used.
+- Whether only voice is exported.
+- Whether music is exported separately.
+- Whether the full mix is exported.
+
+The application must be practical, reliable, lightweight, and easy to understand.
+
+---
+
+35. YOUR FIRST ACTION
+
+Before modifying code, inspect the existing application and its architecture.
+
+Then determine the safest implementation plan.
+
+Do not remove existing functionality.
+
+Do not build Windows installation features.
+
+Prioritize the workstation redesign and the Voice Age, Voice Depth, Character Consistency, and Emotional Performance architecture.
+
+Implement the improvements directly in the existing project.
+
+Do not stop at a conceptual mockup.
+
+Do not merely provide a design description.
+
+Build the actual application changes using the existing codebase, APIs, and supported integrations.
+
+If the application requires staged implementation due to complexity, complete each stage carefully, preserve working functionality, and continue with the next stage.
+
+The ultimate objective is a professional, functional, lightweight Bengali audiobook and voice storytelling production studio named Bismoytori Voice Studio.
+
+MAKE THE LISTENER FEEL THE STORY.
