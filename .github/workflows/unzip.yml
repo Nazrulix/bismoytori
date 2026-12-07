@@ -1,0 +1,37 @@
+name: Unzip v7 source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip v7 over repo root (excluding workflows)
+        run: |
+          set -e
+          ls -l
+          unzip -l bismoytori-voice-studio-free-v7-auto-xml-fix.zip | head -n 120
+          rm -rf /tmp/v7
+          mkdir -p /tmp/v7
+          unzip -o bismoytori-voice-studio-free-v7-auto-xml-fix.zip -d /tmp/v7
+          echo "--- extracted top level ---"
+          ls -la /tmp/v7
+          SRC=/tmp/v7
+          if [ "$(ls -1 /tmp/v7 | wc -l)" = "1" ] && [ -d "/tmp/v7/$(ls -1 /tmp/v7)" ]; then SRC="/tmp/v7/$(ls -1 /tmp/v7)"; fi
+          echo "Source dir: $SRC"
+          find "$SRC" -type f | sort
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='.aistudio/' --exclude='.devcontainer/' --exclude='bismoytori-voice-studio-free-v7-auto-xml-fix.zip' "$SRC"/ ./
+          rm -f bismoytori-voice-studio-free-v7-auto-xml-fix.zip
+          echo "--- workflow files preserved (printed to log, not overwritten) ---"
+          ls -l .github/workflows/
+          echo "===== build.yml ====="
+          cat .github/workflows/build.yml
+          echo "===== pages.yml ====="
+          cat .github/workflows/pages.yml
+          echo "--- git status ---"
+          git status --short
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes to commit"; else git -c user.name="Nazrulix" -c user.email="Nazrulix@users.noreply.github.com" commit -m "Deploy Bismoytori Voice Studio v7 (Auto XML fix, per-section cast, voice consistency)"; git push; fi
