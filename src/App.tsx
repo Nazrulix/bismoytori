@@ -448,7 +448,7 @@ export default function App() {
 
   // FREE MODE — on-device generation state (no API key, no credits).
   const [freeVoiceStatus, setFreeVoiceStatus] = useState<string>(
-    "Free Bengali voice not loaded yet — one download (~153 MB), then cached for offline use."
+    "Bengali voice not loaded yet — one download (~91 MB), then cached for offline use."
   );
   const [freeVoiceProgress, setFreeVoiceProgress] = useState(0);
   const [freeVoiceReady, setFreeVoiceReady] = useState(false);
@@ -5667,8 +5667,9 @@ export default function App() {
                 }
               />
 
-              {/* FREE MODE — on-device narration, 60-minute audiobook queue, local LLM */}
-              <div className="shrink-0 px-4 py-3 border-b border-[#1E2330]">
+              {/* Engine & voices — one slim bar, closed by default, so the
+                  script is the home screen. Full controls open on click. */}
+              <div className="shrink-0 px-4 pt-3">
                 <FreeStudioPanel
                   script={script}
                   languageMode={languageMode}
