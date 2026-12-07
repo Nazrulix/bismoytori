@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   unzip:
@@ -27,10 +26,17 @@ jobs:
           cp -a "$SRC"/. .
           rm -f bismoytori-voice-studio-free-v4-production-home.zip
           git status --short | head -n 100
-      - name: Commit extracted v4 files
+      - name: Show extracted workflow files for manual update
+        run: |
+          echo "=== pages.yml (extracted from v4 zip) ==="
+          cat .github/workflows/pages.yml
+          echo "=== build.yml (extracted from v4 zip) ==="
+          cat .github/workflows/build.yml
+      - name: Commit extracted v4 files (workflow files applied by hand)
         run: |
           git config user.name "Nazrulix"
           git config user.email "Nazrulix@users.noreply.github.com"
+          git checkout HEAD -- .github/workflows
           git add -A
           git status --short
           git commit -m "Extract Bismoytori Voice Studio v4 production home files" || echo "Nothing to commit"
